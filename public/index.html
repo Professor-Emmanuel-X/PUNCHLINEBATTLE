@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Punchline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#050409;--panel:#0f0c1b;--panel2:#1a1535;--line:#2d2652;--txt:#f5f1ff;--mut:#9c94c4;--red:#f5a3dc;--blue:#8d9bff;--lav:#cbb9ff;--gold:#ffe2a8;--ok:#7ee8b8;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 "Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:0 16px calc(150px + env(safe-area-inset-bottom));min-height:100vh}
+h1{font-size:30px;font-weight:900;letter-spacing:-.04em;margin:22px 0 14px;line-height:1.05}
+h2{font-size:18px;font-weight:800;letter-spacing:-.02em;margin:26px 0 10px}
+p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.load,.empty{text-align:center;color:var(--mut);padding:60px 10px}
+.empty b{display:block;color:var(--txt);font-size:18px;margin-bottom:6px}
+.empty .btn{margin-top:14px}
+.btn{display:inline-block;width:100%;padding:14px 16px;border-radius:14px;font-weight:800;background:linear-gradient(135deg,var(--red),#ff7a3d);color:#fff;text-align:center}
+.btn.alt{background:var(--panel2);border:1px solid var(--line)}
+.btn.blue{background:linear-gradient(135deg,var(--blue),#6c7bff)}
+.btn.sm{width:auto;padding:8px 12px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+
+.ring{display:flex;flex-direction:column;gap:0}
+.corner{background:var(--panel);border-radius:var(--r);padding:14px;border:1px solid var(--line);position:relative;overflow:hidden}
+.corner:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px}
+.corner.red:before{background:var(--red)}.corner.blue:before{background:var(--blue)}
+.corner.win{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.vs{align-self:center;margin:-12px 0;z-index:2;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;background:linear-gradient(90deg,var(--red) 50%,var(--blue) 50%);border:4px solid var(--bg);color:#fff;text-shadow:0 1px 3px #0008}
+.trk{display:flex;align-items:center;gap:12px;padding-left:6px}
+.trk .ti{flex:1;min-width:0}
+.trk .ti b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk .ti span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbtn{flex:none;width:46px;height:46px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:16px;display:grid;place-items:center}
+.list .trk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.vote{margin-top:12px;margin-left:6px;width:calc(100% - 6px);padding:12px;border-radius:12px;font-weight:800;color:#fff}
+.vote.red{background:var(--red)}.vote.blue{background:var(--blue);color:#06121f}
+.res{margin:12px 0 0 6px}
+.bar{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+.red .bar i{background:var(--red)}.blue .bar i{background:var(--blue)}
+.res div.row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--mut)}
+.res b{color:var(--txt)}
+.timer{text-align:center;margin:16px 0 4px;font-weight:800;color:var(--gold)}
+.note{margin:12px 0 0 6px;font-size:13px;color:var(--mut)}
+
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;padding:10px 4px;border-radius:10px;background:none;color:var(--mut);font-weight:700}
+.seg button.on{background:var(--panel2);color:var(--txt)}
+.rank{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.rank .n{width:34px;text-align:center;font-weight:900;font-size:20px;color:var(--mut)}
+.rank .ti{flex:1;min-width:0}.rank .ti b{display:block}.rank .ti span{font-size:13px;color:var(--mut)}
+.rank .sc{font-weight:900;font-size:18px;color:var(--gold)}
+
+label{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text],select,textarea{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);outline:0}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:110px;resize:vertical}
+.file{display:block;padding:18px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut);margin:0}
+.file input{display:none}.file.has{border-color:var(--ok);color:var(--txt)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:16px 0}
+.chk input{margin-top:3px;width:18px;height:18px;flex:none}
+.prog{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;margin-top:12px;display:none}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold))}
+
+.me{display:flex;align-items:center;gap:14px}
+.av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--blue));display:grid;place-items:center;font-size:28px;font-weight:900}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:26px;font-weight:900;letter-spacing:-.03em}
+.stat span{font-size:13px;color:var(--mut)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:120px;padding:10px 4px 0}
+.chart .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart .bars{display:flex;align-items:flex-end;gap:3px;height:92px;width:100%;justify-content:center}
+.chart .bars i{width:42%;border-radius:4px 4px 0 0;min-height:3px}
+.chart span{font-size:11px;color:var(--mut)}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.urow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.urow:last-child{border:0}.urow div{flex:1;min-width:0}.urow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:12px;padding:3px 8px;border-radius:8px;background:var(--panel2);color:var(--mut)}
+.tag.bad{background:#ff3b5c22;color:var(--red)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+summary{font-weight:700;cursor:pointer}
+details p{margin:10px 0 0;color:var(--mut)}
+
+#player{position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:8px 12px;display:none;align-items:center;gap:10px;z-index:5;box-shadow:0 8px 24px #0009}
+#player.on{display:flex}
+#player .pbtn{width:40px;height:40px}
+#player .ti{flex:1;min-width:0}#player b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seek{width:100%;margin:4px 0 0;accent-color:var(--red)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#100e1f;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;background:none;color:var(--mut);padding:6px 0;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button i{font-style:normal;font-size:20px}
+nav button.on{color:var(--txt)}nav button.on i{filter:drop-shadow(0 0 8px var(--red))}
+#toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-120px);background:var(--txt);color:#120f24;padding:10px 16px;border-radius:12px;font-weight:700;z-index:20;transition:transform .25s;max-width:90%;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* ===== Thème manga / sakura ===== */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-11Q0 0 11 0Q0 0 0 11Q0 0-11 0Q0 0 0-11Z' fill='%23cbb9ff'/%3E%3C/svg%3E") 88% 7%/18px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-11Q0 0 11 0Q0 0 0 11Q0 0-11 0Q0 0 0-11Z' fill='%23f5a3dc'/%3E%3C/svg%3E") 6% 38%/12px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-11Q0 0 11 0Q0 0 0 11Q0 0-11 0Q0 0 0-11Z' fill='%238d9bff'/%3E%3C/svg%3E") 93% 62%/14px no-repeat,
+  radial-gradient(70% 38% at 85% 0%,#8d9bff26,transparent 70%),
+  radial-gradient(60% 34% at 0% 100%,#f5a3dc1f,transparent 70%),#050409}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 2px 0}
+.mk{font-size:19px;font-weight:300;letter-spacing:.03em}
+.mk b,.wm b{font-weight:800;background:linear-gradient(90deg,#cbb9ff,#8d9bff 60%,#7cc4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.jps{font:500 12px "Zen Maru Gothic",sans-serif;color:var(--lav);letter-spacing:.12em}
+h1{font-weight:800;letter-spacing:-.03em}
+.card,.stat,.rank,.list .trk,details,.seg{background:linear-gradient(180deg,#130f24,#0d0a18);border-color:var(--line)}
+.btn{background:linear-gradient(135deg,#dccfff,#8d9bff);color:#0b0816;border-radius:999px;font-weight:700;letter-spacing:.01em}
+.btn.alt{background:transparent;border:1px solid var(--lav);color:var(--lav)}
+.btn.blue{background:linear-gradient(135deg,#9fd0ff,#8d9bff);color:#0b0816}
+.corner{border:0;box-shadow:inset 0 0 0 1px var(--line)}
+.corner.red{clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);padding-right:30px;background:linear-gradient(120deg,#25122f,#0d0a18 70%)}
+.corner.blue{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%);padding-left:30px;background:linear-gradient(240deg,#141a3d,#0d0a18 70%)}
+.corner.blue:before{left:auto;right:0}
+.corner.win{box-shadow:inset 0 0 0 2px var(--gold)}
+.vs{background:linear-gradient(135deg,var(--red),var(--blue));color:#0b0816;text-shadow:none;transform:rotate(-8deg)}
+.vote,.vote.blue{color:#0b0816;border-radius:999px}
+.pbtn{background:linear-gradient(135deg,#dccfff,#8d9bff);color:#0b0816;border:0}
+#player{background:#120e26;border-color:var(--lav)}
+nav{background:#07050e;border-top-color:var(--line)}
+nav button.on{color:var(--lav)}
+.tag.bad{background:#ff5a7a22;color:#ff8aa0}
+.av{color:#0b0816}
+.stat b{background:linear-gradient(90deg,#fff,#cbb9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Accueil */
+#wl{position:fixed;inset:0;z-index:40;background:#050409;display:none;overflow:auto;padding:calc(22px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));text-align:center}
+#wl.on{display:block}
+#wl:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(80% 45% at 50% 18%,#8d9bff30,transparent 70%),radial-gradient(60% 30% at 50% 100%,#f5a3dc22,transparent 70%)}
+#wl>*{position:relative}
+.hero{width:100%;max-width:290px;margin:0 auto;display:block}
+.wm{font-size:46px;font-weight:300;letter-spacing:-.01em;line-height:1;margin-top:2px}
+.jp{display:flex;align-items:center;gap:12px;color:var(--lav);font:500 14px "Zen Maru Gothic",sans-serif;letter-spacing:.18em;margin:10px auto 18px;max-width:300px}
+.jp:before,.jp:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--lav))}
+.jp:after{background:linear-gradient(270deg,transparent,var(--lav))}
+.hi{font-size:22px;font-weight:700;margin:0 0 8px}
+.wt{color:var(--mut);max-width:320px;margin:0 auto 18px}
+.feat{display:grid;gap:8px;max-width:340px;margin:0 auto 8px;text-align:left}
+.feat div{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#0d0a18cc}
+.feat i{font-style:normal;font-size:22px;width:30px;text-align:center;flex:none}
+#wl>.enter{position:sticky;bottom:0;margin:0 -22px;padding:26px 22px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#050409 45%)}
+.feat b{display:block}.feat span{font-size:13px;color:var(--mut)}
+.pt{position:fixed;top:-24px;width:12px;height:16px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#f9c2e8,#f5a3dc);opacity:.85;pointer-events:none;z-index:41;animation:fall 9s linear infinite}
+@keyframes fall{to{transform:translate(60px,110vh) rotate(420deg)}}
+@media (prefers-reduced-motion:reduce){.pt{display:none}}
+
+/* ===== Réseau social ===== */
+[hidden]{display:none!important}
+#bgart{position:fixed;inset:-40px;z-index:-1;background-size:cover;background-position:center;filter:blur(46px) brightness(.34) saturate(1.5);opacity:0;transition:opacity .6s;pointer-events:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row .btn{width:auto;padding:10px 16px;font-size:13px;flex:none}
+.srch{width:100%;padding:15px 18px;border-radius:999px;border:1px solid var(--line);background:#120e22cc;backdrop-filter:blur(10px);color:var(--txt);outline:0;margin:6px 0 4px;font-size:15px}
+.srch:focus{border-color:var(--lav)}
+.art{position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:28px;color:#ffffffcc}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv{position:relative;flex:none;cursor:pointer}.trk .cv{width:56px}
+.cv .pl{position:absolute;right:4px;bottom:4px;width:26px;height:26px;font-size:10px;box-shadow:0 2px 8px #0008}
+.hero2{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px -16px 0;padding:0 16px;scrollbar-width:none}
+.hero2::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
+.fs{position:relative;flex:0 0 92%;scroll-snap-align:center;border-radius:26px;overflow:hidden;padding:20px;min-height:260px;border:1px solid #ffffff22;display:flex;flex-direction:column;justify-content:flex-end}
+.fb{position:absolute;inset:0;filter:blur(3px) brightness(.5) saturate(1.3);transform:scale(1.15)}
+.fs:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0a0814dd,transparent 75%)}
+.fc{position:relative;z-index:2;max-width:62%}
+.fc h2{font-size:30px;font-weight:800;line-height:1.05;margin:10px 0 6px;letter-spacing:-.03em}
+.fc p{margin:0 0 10px;color:#ffffffcc}.fc u{text-decoration-color:var(--lav)}
+.pill{display:inline-block;padding:6px 12px;border-radius:999px;background:linear-gradient(135deg,#cbb9ff,#8d9bff);color:#0b0816;font-weight:800;font-size:11px;letter-spacing:.08em}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chips span,.chips button{padding:7px 13px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff22;font-size:13px;font-weight:600;color:var(--txt)}
+.chips button{background:none;color:var(--mut)}.chips button.on{background:linear-gradient(135deg,#dccfff,#8d9bff);color:#0b0816}
+.btn.wh{background:#fff;color:#0b0816;width:auto;padding:12px 22px}
+.fa{position:absolute;z-index:2;right:18px;top:50%;transform:translateY(-55%) rotate(4deg);width:34%;box-shadow:0 14px 34px #000a;border-radius:16px}
+.rail{display:flex;gap:14px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.tc{flex:0 0 150px}.tc .cv{margin-bottom:8px}.tc .art{border-radius:18px}
+.tc em{position:absolute;left:8px;bottom:-6px;font-style:normal;font-weight:900;font-size:64px;line-height:1;color:#fff;text-shadow:0 2px 14px #000c,0 0 2px #000}
+.tc .pl{width:40px;height:40px;right:8px;bottom:8px;font-size:14px}
+.tc b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc span{display:block;color:var(--mut);font-style:italic;font-size:14px}.tc small{color:var(--mut);font-size:12px}
+.story{flex:0 0 76px;text-align:center;font-size:12px;cursor:pointer}.story span{display:block;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.story .avt{margin:0 auto;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--lav)}
+.avt{position:relative;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#0b0816}
+.avt img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.avt .dot{position:absolute;right:1px;bottom:1px;width:25%;height:25%;min-width:10px;min-height:10px;border-radius:50%;background:#3ddc97;border:2px solid var(--bg)}
+.ur{display:flex;align-items:center;gap:12px;padding:10px 4px;cursor:pointer}
+.ur .ti{flex:1;min-width:0}.ur .ti b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ur .ti span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ur .btn{width:auto;padding:8px 14px;font-size:13px}
+.badge{min-width:22px;height:22px;border-radius:11px;padding:0 6px;display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--blue));color:#0b0816;font-weight:800;font-size:12px}
+.ic{background:none;color:var(--mut);padding:6px 8px;font-size:15px;font-weight:700;border-radius:10px;white-space:nowrap}.ic.on{color:var(--red)}
+.lab{font-size:12px;letter-spacing:.14em;color:var(--mut);margin:18px 0 10px;font-weight:700}
+.back{background:none;color:var(--lav);font-weight:700;font-size:15px;padding:10px 0}
+.banner{height:120px;border-radius:24px;margin-top:8px;position:relative;overflow:hidden}
+.banner:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 90% at 80% 0,#ffffff30,transparent),linear-gradient(transparent,#05040999)}
+.phead{display:flex;align-items:flex-end;gap:14px;margin:-40px 8px 8px;position:relative}
+.phead .avt{box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--lav)}
+.pn b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;word-break:break-word}.pn span{color:var(--mut)}
+.bio{margin:6px 4px 14px}
+.two{display:flex;gap:10px;margin:10px 0}.two .btn{flex:1}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.cp{margin:14px 0}.pbar{height:8px;border-radius:6px;background:var(--panel2);margin:10px 0 12px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--blue))}
+#sh{position:fixed;inset:0;z-index:30;display:none;background:#000a;backdrop-filter:blur(4px)}#sh.on{display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#171229,#0a0814);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+.sheet .x{float:right;background:var(--panel2);color:var(--txt);width:34px;height:34px;border-radius:50%}
+.tsh .art{width:62%;margin:6px auto 14px;border-radius:22px;box-shadow:0 16px 40px #000a;font-size:56px}
+.tsh h2{text-align:center;margin:0 0 2px}.tsh .sub{text-align:center;color:var(--lav);margin-bottom:12px}
+.acts{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.cm{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.cm b{font-size:14px}.cm p{margin:2px 0 0;word-break:break-word}.cm small{color:var(--mut)}
+.cin{display:flex;gap:8px;margin-top:10px}.cin input{flex:1;padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--txt);outline:0}.cin .btn{width:auto;padding:10px 16px}
+.thh{display:flex;align-items:center;gap:6px;position:sticky;top:0;background:#050409ee;padding:10px 0;z-index:3;border-bottom:1px solid var(--line)}
+#msgs{display:flex;flex-direction:column;gap:8px;padding:14px 0 100px}
+.bub{max-width:78%;padding:10px 14px;border-radius:18px 18px 18px 4px;background:var(--panel2);word-break:break-word;align-self:flex-start}
+.bub.me{align-self:flex-end;border-radius:18px 18px 4px 18px;background:linear-gradient(135deg,#dccfff,#8d9bff);color:#0b0816}
+.bub small{display:block;font-size:11px;opacity:.6;margin-top:3px;text-align:right}
+.comp{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:10px 14px;background:#07050eee;backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:7}
+.comp input{flex:1;padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--txt);outline:0}.comp .btn{width:auto;padding:10px 18px}
+body.thr #player{display:none}
+#player{flex-wrap:wrap;padding-bottom:4px}
+#player .pc{width:42px;height:42px;border-radius:10px;flex:none;background-size:cover;background-position:center}
+#player span{font-size:12px;color:var(--mut);display:block}
+#player .ic{font-size:18px;padding:4px}
+#seek{flex:0 0 100%;order:9;margin:2px 0 0;height:14px}
+.cv .pl{display:grid!important;place-items:center;line-height:1;padding:0}
+.rail{padding-top:8px}
+.tc .art{font-size:54px}
+
+/* ===== Style Spotygram : fond d'écran, en-tête, barre du bas ===== */
+#wall{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;filter:blur(2px) saturate(1.15);transform:scale(1.04)}
+#wall:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,4,9,.45),rgba(5,4,9,.8))}
+.card,.stat,.rank,.list .trk,details,.seg{background:#120e24a6!important;backdrop-filter:blur(12px)}
+.top{padding-bottom:4px}
+.brand{display:flex;align-items:center;gap:10px}.brand svg{width:40px;height:40px;border-radius:11px}.brand b{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.hb{display:flex;gap:10px}
+.hb button{position:relative;width:46px;height:46px;border-radius:50%;background:#1a1535b8;border:1px solid var(--line);color:var(--txt);display:grid;place-items:center;backdrop-filter:blur(10px)}
+.hb svg{width:22px;height:22px}
+.bd{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:linear-gradient(135deg,var(--red),var(--blue));color:#0b0816;font:800 11px/18px "Outfit",sans-serif;font-style:normal;text-align:center}
+nav{background:#0a0816d9;backdrop-filter:blur(16px);padding-top:10px}
+nav button{position:relative;gap:4px;font-weight:500}
+nav button svg{width:25px;height:25px}nav button span{font-size:12px}nav button i{display:none}
+nav button.on:before{content:"";position:absolute;top:-10px;width:30px;height:3px;border-radius:0 0 4px 4px;background:var(--lav);box-shadow:0 0 12px var(--lav)}
+nav button.on svg{filter:drop-shadow(0 0 6px #8d9bff88)}
+.fs{padding-bottom:32px}
+.fbar{position:absolute;z-index:2;left:20px;right:20px;bottom:14px;display:flex;gap:6px}
+.fbar i{flex:1;height:3px;border-radius:2px;background:#ffffff40}.fbar i.on{background:linear-gradient(90deg,var(--lav),#fff)}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-right:6px;vertical-align:middle}
+.eq s{width:3px;height:35%;background:var(--lav);border-radius:2px}
+body.playing .eq s{animation:eq .9s ease-in-out infinite}body.playing .eq s:nth-child(2){animation-delay:-.3s}body.playing .eq s:nth-child(3){animation-delay:-.6s}
+@keyframes eq{50%{height:100%}}
+@media (prefers-reduced-motion:reduce){body.playing .eq s{animation:none}}
+#player em{font-style:normal}
+#player .pbtn{width:52px;height:52px;font-size:18px}
+.grp{padding:0}.rw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-bottom:1px solid var(--line);cursor:pointer}.rw:last-child{border:0}
+.rw b{display:block;font-size:17px}.rw span{color:var(--mut);font-size:14px}.rw>i{font-style:normal;color:var(--mut);font-size:22px}
+.ab{display:flex;gap:16px;align-items:center}.ab svg{width:84px;height:84px;border-radius:20px;flex:none}.ab b{font-size:26px;font-weight:800}.ab p{color:var(--mut);margin:4px 0 10px}
+.chip{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid var(--lav);color:var(--lav);font-weight:700;font-size:13px}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--panel2);position:relative;flex:none;transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:linear-gradient(135deg,#dccfff,#8d9bff)}.sw.on:after{transform:translateX(20px)}
+.walls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wp{aspect-ratio:9/16;border-radius:16px;background-size:cover;background-position:center;position:relative;border:2px solid transparent;overflow:hidden;cursor:pointer}
+.wp.on{border-color:var(--lav)}.wp span{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 8px;text-align:center;font-size:12px;font-weight:700;background:linear-gradient(transparent,#000c)}
+.nt{padding:12px 0;border-top:1px solid var(--line)}.nt small{color:var(--mut)}
+html{background:#050409}body{background:transparent}
+#wall{filter:blur(2.5px) saturate(1.2)}
+#wall:after{background:linear-gradient(rgba(5,4,9,.3),rgba(5,4,9,.68))}
+.walls{grid-template-columns:repeat(2,1fr)}
+
+/* ===== v1.1 : correctifs de mise en page, discussion, paramètres ===== */
+html,body{overflow-x:hidden;max-width:100vw}
+.ur,.trk,.rank,.row,.pn,.ti{min-width:0}
+.ur .ti b,.ur .ti span,.pn b,.pn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.story{flex:0 0 76px;width:76px;overflow:hidden}.story span{max-width:76px}
+.tc{flex:0 0 150px;width:150px;overflow:hidden}.tc b,.tc span,.tc small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc h2{overflow-wrap:anywhere}
+.trk .ic{display:inline-flex;align-items:center;gap:5px;padding:6px 7px;font-size:14px}.trk .ic svg{width:18px;height:18px}
+.trk .ti{cursor:pointer}
+#toast{z-index:50}
+#wall{filter:blur(var(--blur,2px)) saturate(1.2)}
+#wall:after{background:rgba(5,4,9,var(--dim,.62))}
+#wall .wl{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.8s ease}
+#wall .wl.on{opacity:1}
+body.calm *{animation:none!important}body.calm #wall .wl{transition:none}
+#player .ic{padding:4px 5px}
+.nbd{position:absolute;top:0;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;padding:0 4px;background:var(--red);color:#0b0816;font:800 10px/17px "Outfit",sans-serif;font-style:normal;text-align:center}
+.tm{font-size:12px;color:var(--mut);flex:none}
+
+/* Discussion plein écran */
+.th{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;background:#060510}
+.th.on{display:flex}
+.tht{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0b0918;border-bottom:1px solid var(--line)}
+.rb{flex:none;width:44px;height:44px;border-radius:50%;background:#1a1535b8;border:1px solid var(--line);color:var(--txt);font-size:22px;display:grid;place-items:center}
+.tht .ur{flex:1;padding:0}
+.menuw{position:relative}
+.menu{position:absolute;right:0;top:52px;z-index:6;min-width:230px;background:#16122b;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 14px 40px #000a}
+.menu button{display:block;width:100%;text-align:left;background:none;color:var(--txt);padding:14px 16px;font-size:16px;border-radius:12px}
+.bad{color:#ff8aa6!important}
+.thseg{margin:10px 12px 0!important}
+.thb{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.thcomp{display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0a0816;border-top:1px solid var(--line)}
+.thcomp input{flex:1;min-width:0;padding:13px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--txt);outline:0;font-size:16px}
+.thcomp .rb.go{background:transparent;border:0}
+.emo{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px 10px;background:#0f0c1f;border-top:1px solid var(--line)}
+.emo button{background:none;font-size:24px;padding:6px 0}
+.thempty{margin:auto;text-align:center}.thempty .big{font-size:56px}
+.qr{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.qr button{width:54px;height:54px;border-radius:50%;background:#14102a;border:1px solid var(--line);font-size:26px}
+.bub .rd{color:#3a6cff}
+.bub.tk{width:78%}.bub.tk .trk{background:none!important;border:0!important;padding:0!important;margin:0}
+.bub.me .ti span{color:#3a3566}
+.blk{padding:18px;text-align:center;color:var(--mut);background:#0a0816;border-top:1px solid var(--line)}.blk u{color:var(--lav)}
+.inf{text-align:center;padding-top:6px}.inf h2{margin:14px 0 4px;font-size:28px}
+.inf .avt{margin:0 auto;box-shadow:0 0 0 4px #060510,0 0 0 6px var(--lav)}
+.inf .grid3{grid-template-columns:repeat(2,1fr);max-width:340px;margin:16px auto}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.btnrow .btn{width:auto}
+
+/* Paramètres */
+.sh{display:flex;align-items:center;gap:14px;margin:16px 0 0}.sh h1{margin:0}
+.sh2{display:flex;align-items:center;gap:12px;margin:26px 0 12px}
+.sh2 i{width:44px;height:44px;border-radius:14px;background:#1a1535;border:1px solid var(--line);display:grid;place-items:center;color:var(--lav);font-style:normal}
+.sh2 i svg{width:22px;height:22px}.sh2 span{letter-spacing:.14em;font-weight:700;color:var(--mut);font-size:13px}
+.sl{padding:16px;border-bottom:1px solid var(--line)}.sl:last-child{border:0}
+.sl .top{display:flex;justify-content:space-between;font-weight:700;font-size:17px}.sl .top em{font-style:normal;color:var(--blue)}
+.sl .seg2{margin:14px 0 2px}
+.seg2{display:flex;background:#0e0b1c;border:1px solid var(--line);border-radius:999px;padding:5px;margin:10px 0}
+.seg2 button{flex:1;padding:12px 4px;border-radius:999px;background:none;color:var(--mut);font-weight:700;font-size:14px}
+.seg2 button.on{background:linear-gradient(135deg,#dccfff,#8d9bff);color:#0b0816;box-shadow:0 6px 18px #8d9bff55}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;outline:0;margin:18px 0 6px;background:linear-gradient(90deg,var(--blue) var(--p,50%),#26224a var(--p,50%))}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #8d9bff}
+.wpk{display:flex;gap:10px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.wpk div{flex:none;width:76px;height:76px;border-radius:16px;background-size:cover;background-position:center;background-color:#14102a;border:2px solid transparent;display:grid;place-items:center;font-weight:700;color:var(--lav);font-size:14px}
+.wpk div.on{border-color:var(--lav)}
+.faq .rw .pl2{color:var(--lav);font-size:26px;font-style:normal}
+.fa2{display:none;padding:0 16px 16px;color:var(--mut)}.rw.open+.fa2{display:block}
+</style>
+</head>
+<body>
+<div id="wall"><div class="wl"></div><div class="wl"></div></div>
+<header class="top"></header>
+<div id="app"><div class="load">Chargement…</div></div>
+<div id="player"><div class="pc" id="pc" data-a="openp"></div><div class="ti" data-a="openp"><b id="pt"></b><span><i class="eq"><s></s><s></s><s></s></i><em id="pa"></em></span></div><button class="ic" id="plk" data-a="plike">♡</button><button class="ic" data-a="prev">⏮</button><button class="pbtn" id="pp" data-a="toggle">▶</button><button class="ic" data-a="next">⏭</button><button class="ic" data-a="pclose" aria-label="Fermer le lecteur">✕</button><input type="range" id="seek" min="0" max="100" value="0" step="0.1"></div>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<div id="wl"></div>
+<div id="sh"></div>
+<div id="th" class="th"></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+try { tg.ready(); tg.expand(); tg.setHeaderColor('#050409'); tg.setBackgroundColor('#050409'); } catch (e) {}
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S = { me: null, owner: false, cfg: {}, tab: 'home', seg: 'artists', likes: new Set(), favs: new Set(), following: new Set() };
+const TR = {};
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function ask(text, ok) { if (tg && tg.showConfirm) tg.showConfirm(text, (y) => y && ok()); else if (confirm(text)) ok(); }
+function openLink(u) { if (tg && /^https:\/\/t\.me\//.test(u)) tg.openTelegramLink(u); else if (tg) tg.openLink(u); else window.open(u, '_blank'); }
+
+async function api(path, o = {}) {
+  const r = await fetch('api/' + path, {
+    method: o.method || 'GET',
+    headers: Object.assign({ 'x-init-data': (tg && tg.initData) || '' }, o.body ? { 'Content-Type': 'application/json' } : {}),
+    body: o.body ? JSON.stringify(o.body) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || 'Une erreur est survenue.'); e.data = j; e.status = r.status; throw e; }
+  return j;
+}
+
+/* ---------- Lecteur ---------- */
+const au = new Audio(); au.preload = 'none';
+let cur = null, Q = []; const counted = new Set();
+function sync() {
+  document.querySelectorAll('.pbtn[data-id]').forEach((b) => { b.textContent = (+b.dataset.id === cur && !au.paused) ? '⏸' : '▶'; });
+  $('#pp').textContent = au.paused ? '▶' : '⏸';
+  document.body.classList.toggle('playing', !au.paused);
+}
+function play(id) {
+  const t = TR[id]; if (!t) return;
+  if (cur === id) { au.paused ? au.play() : au.pause(); return; }
+  cur = id; au.src = t.url;
+  au.play().catch(() => toast('Lecture impossible, réessaie.'));
+  $('#pt').textContent = t.title; $('#pa').textContent = t.artist;
+  const bg = t.cover ? `url(${t.cover}) center/cover` : gr(t.id);
+  $('#pc').style.background = bg;
+  $('#plk').textContent = S.likes.has(id) ? '♥' : '♡';
+  $('#player').classList.add('on');
+  if (!counted.has(id)) { counted.add(id); api('play/' + id, { method: 'POST' }).catch(() => {}); }
+}
+au.onplay = au.onpause = sync;
+au.onended = () => { sync(); if (lsGet('pl_auto') !== '0') step(1); };
+function step(d) { const i = Q.indexOf(cur); if (i < 0 || Q.length < 2) return; play(Q[(i + d + Q.length) % Q.length]); }
+au.ontimeupdate = () => { if (au.duration) $('#seek').value = (au.currentTime / au.duration) * 100; };
+$('#seek').oninput = (e) => { if (au.duration) au.currentTime = (e.target.value / 100) * au.duration; };
+
+/* ---------- Composants ---------- */
+const tcard = (t, extra = '') => { TR[t.id] = t; const stats = extra.includes('data-a="like"') ? `<button class="ic" data-a="open" data-id="${t.id}">${svg('chat')}<span>${t.comments || 0}</span></button>` + extra : extra; return `<div class="trk"><div class="cv" data-a="play" data-id="${t.id}">${art(t)}<b class="pl pbtn" data-id="${t.id}">▶</b></div><div class="ti" data-a="open" data-id="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.artist)} · ${t.plays} écoute(s)${t.dur ? ' · ' + fmtD(t.dur) : ''}</span></div>${stats}</div>`; };
+const empty = (t, s, btn = '') => `<div class="empty"><b>${t}</b>${s}${btn}</div>`;
+const fmt = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
+const n = (x) => Number(x || 0).toLocaleString('fr-FR');
+
+function corner(b, side, live) {
+  const t = b[side], color = side === 'a' ? 'red' : 'blue';
+  const v = side === 'a' ? b.va : b.vb, tot = (b.va || 0) + (b.vb || 0);
+  const pct = tot ? Math.round((v * 100) / tot) : 0;
+  const win = b.ended && b.winner === t.id;
+  let foot = '';
+  if (b.va !== null) {
+    foot = `<div class="res"><div class="row"><span>${b.my === side ? '✓ Ton vote' : ''}</span><b>${pct}% (${v})</b></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  } else if (live && !b.mine) {
+    foot = `<button class="vote ${color}" data-a="vote" data-b="${b.id}" data-p="${side}">Voter pour ${esc(t.artist)}</button>`;
+  }
+  return `<div class="corner ${color}${win ? ' win' : ''}">${tcard(t, win ? '<span title="Vainqueur">👑</span>' : '')}${foot}</div>`;
+}
+function battleHtml(b, live) {
+  const open = live && !b.ended;
+  let h = `<div class="ring">${corner(b, 'a', open)}<div class="vs">VS</div>${corner(b, 'b', open)}</div>`;
+  if (open) h += `<div class="timer" data-end="${b.end}"></div>`;
+  if (open && b.mine) h += '<p class="note">C\'est ta battle : tu ne peux pas voter, mais partage-la pour récolter des voix.</p>';
+  if (b.ended && !b.winner) h += '<p class="note">Égalité parfaite.</p>';
+  return h;
+}
+setInterval(() => document.querySelectorAll('.timer').forEach((el) => { const r = +el.dataset.end - Date.now(); el.textContent = r > 0 ? 'Fin dans ' + fmt(r) : 'Battle terminée, résultat imminent'; }), 1000);
+
+/* ---------- Vues ---------- */
+const views = {};
+views.battle = async () => {
+  const d = await api('battle');
+  let h = '<h1>Battle du jour</h1>';
+  h += d.battle ? battleHtml(d.battle, true) : empty('Aucune battle en cours', 'Une battle démarre dès que deux artistes différents ont publié un morceau.', '<button class="btn" data-a="tab" data-t="pub">Publier un morceau</button>');
+  if (d.last) h += '<h2>Dernier résultat</h2>' + battleHtml(d.last, false);
+  $('#app').innerHTML = h;
+};
+
+views.top = async () => { S.top = await api('top'); drawTop(); };
+function drawTop() {
+  const d = S.top, s = S.seg, medal = ['🥇', '🥈', '🥉'];
+  let h = '<h1>Classement</h1><div class="seg">' + [['artists', 'Artistes'], ['sounds', 'Sons'], ['recent', 'Récents']].map(([k, l]) => `<button class="${s === k ? 'on' : ''}" data-a="seg" data-k="${k}">${l}</button>`).join('') + '</div>';
+  if (s === 'artists') {
+    h += d.artists.length ? d.artists.map((a, i) => `<div class="rank"><div class="n">${medal[i] || i + 1}</div><div class="ti"><b>${esc(a.name)}</b><span>${a.wins} victoire(s), ${a.votes} vote(s), ${a.tracks} morceau(x)</span></div><div class="sc">${a.score}</div></div>`).join('') : empty('Personne au classement', 'Publie le premier morceau.');
+  } else {
+    const list = d[s];
+    h += list.length ? `<div class="list">${list.map((t) => tcard(t, s === 'sounds' ? `<span class="tag">${t.votes} vote(s)</span>` : `<span class="tag">${t.plays} écoute(s)</span>`)).join('')}</div>` : empty('Rien pour le moment', 'Les morceaux publiés apparaîtront ici.');
+  }
+  $('#app').innerHTML = h; sync();
+  if (S.tab === 'hub') hubDecor();
+}
+
+views.pub = async () => {
+  const stage = S.me.stage;
+  $('#app').innerHTML = `<h1>Publier un morceau</h1>
+  ${stage ? '' : '<label>Nom d\'artiste (optionnel)</label><input type="text" id="stage" maxlength="30" placeholder="' + esc(S.me.name) + '">'}
+  <label>Titre</label><input type="text" id="title" maxlength="60" placeholder="Le nom de ton morceau">
+  <label>Style</label><select id="genre">${S.cfg.genres.map((g) => `<option>${g}</option>`).join('')}</select>
+  <label>Fichier audio</label>
+  <label class="file" id="fl"><input type="file" id="file" accept=".mp3,.m4a,.aac,.ogg,.wav,audio/*"><span id="fn">Touche pour choisir un fichier (mp3, m4a, aac, ogg, wav, ${S.cfg.maxMb} Mo max)</span></label>
+  <label>Pochette (optionnel)</label>
+  <label class="file" id="cl"><input type="file" id="cover" accept="image/*"><span id="cn">Touche pour ajouter une image (jpg, png, webp, 3 Mo max)</span></label>
+  <label class="chk"><input type="checkbox" id="acc"><span>Je confirme que ce morceau est ma création et j'accepte les règles de Punchline.</span></label>
+  <button class="btn" id="up" data-a="upload">Publier le morceau</button>
+  <div class="prog" id="pg"><i></i></div>
+  <p class="note sm mut" style="margin-top:14px">Maximum 3 morceaux par jour. Ton morceau entre ensuite dans la file des battles.</p>`;
+  $('#cover').onchange = (e) => { const f = e.target.files[0]; $('#cn').textContent = f ? f.name : 'Touche pour ajouter une image'; $('#cl').classList.toggle('has', !!f); };
+  $('#file').onchange = (e) => { const f = e.target.files[0]; $('#fn').textContent = f ? f.name : 'Touche pour choisir un fichier'; $('#fl').classList.toggle('has', !!f); };
+};
+
+views.me = async () => {
+  const d = await api('mine'), m = S.me, s = d.stats;
+  $('#app').innerHTML = `<h1>Profil</h1>
+  <div class="card me"><div class="av">${esc((m.stage || m.name).charAt(0).toUpperCase())}</div><div><b style="font-size:18px">${esc(m.stage || m.name)}</b><div class="mut">${m.username ? '@' + esc(m.username) : 'Sans nom d\'utilisateur'}</div></div></div>
+  <div class="grid" style="margin-top:12px">
+    <div class="stat"><b>${n(s.tracks)}</b><span>Morceaux</span></div><div class="stat"><b>${n(s.plays)}</b><span>Écoutes</span></div>
+    <div class="stat"><b>${n(s.votes)}</b><span>Votes reçus</span></div><div class="stat"><b>${n(s.wins)}</b><span>Victoires</span></div>
+  </div>
+  <h2>Mes morceaux</h2>
+  ${d.tracks.length ? `<div class="list">${d.tracks.map((t) => tcard(t, `<button class="btn alt sm" data-a="del" data-id="${t.id}">Retirer</button>`)).join('')}</div>` : empty('Aucun morceau', 'Publie ton premier son pour entrer dans les battles.', '<button class="btn" data-a="tab" data-t="pub">Publier un morceau</button>')}
+  <details><summary>Règles de Punchline</summary><p>1. Publie uniquement tes propres créations.<br>2. Aucun contenu haineux, violent ou illégal.<br>3. Pas de triche : faux comptes et votes achetés sont interdits.<br>4. Un morceau non conforme est supprimé et le compte peut être banni.</p></details>
+  <button class="btn alt" style="margin-top:14px" data-a="link" data-u="${esc(S.cfg.contact)}">Contacter ${esc(S.cfg.ownerName)}</button>
+  <button class="btn alt" style="margin-top:10px" data-a="welcome">Revoir l'accueil</button>`;
+  sync();
+};
+
+views.admin = async () => {
+  const s = await api('admin/stats');
+  const mx = Math.max(1, ...s.daily.flatMap((d) => [d.users, d.votes]));
+  const card = (v, l) => `<div class="stat"><b>${n(v)}</b><span>${l}</span></div>`;
+  $('#app').innerHTML = `<h1>Espace créateur</h1>
+  <div class="grid">${card(s.users, 'Utilisateurs')}${card(s.newToday, 'Nouveaux aujourd\'hui')}${card(s.active24h, 'Actifs sur 24 h')}${card(s.artists, 'Artistes')}${card(s.tracks, 'Morceaux')}${card(s.plays, 'Écoutes')}${card(s.battles, 'Battles')}${card(s.votes, 'Votes')}</div>
+  <h2>7 derniers jours</h2>
+  <div class="card"><div class="chart">${s.daily.map((d) => `<div class="d"><div class="bars"><i style="height:${(d.users / mx) * 100}%;background:var(--red)"></i><i style="height:${(d.votes / mx) * 100}%;background:var(--blue)"></i></div><span>${d.day}</span></div>`).join('')}</div>
+  <div class="leg"><span><i style="background:var(--red)"></i>Nouveaux membres</span><span><i style="background:var(--blue)"></i>Votes</span></div></div>
+  <h2>Battle</h2>
+  <div class="card"><p>${s.activeBattle ? 'Une battle est en cours.' : 'Aucune battle en cours.'}</p><button class="btn blue" data-a="rotate">Terminer et lancer une nouvelle battle</button></div>
+  <h2>Message à tous les membres</h2>
+  <textarea id="bc" maxlength="3500" placeholder="Écris ton annonce…"></textarea>
+  <button class="btn" style="margin-top:10px" data-a="broadcast">Envoyer à tous</button>
+  <h2>Meilleurs artistes</h2>
+  ${s.topArtists.length ? s.topArtists.map((a, i) => `<div class="urow"><div><b>${i + 1}. ${esc(a.name)}</b><span class="mut sm">${a.wins} victoire(s), ${a.votes} vote(s)</span></div><span class="tag">${a.score} pts</span></div>`).join('') : '<p class="mut">Aucun artiste pour le moment.</p>'}
+  <h2>Derniers membres</h2>
+  <div class="card">${s.recentUsers.map((u) => `<div class="urow"><div><b>${esc(u.name)}</b><span class="mut sm">${u.username ? '@' + esc(u.username) + ' – ' : ''}${u.id}</span></div>${u.banned ? '<span class="tag bad">Banni</span>' : ''}<button class="btn alt sm" data-a="ban" data-id="${u.id}" data-b="${u.banned ? 0 : 1}">${u.banned ? 'Débannir' : 'Bannir'}</button></div>`).join('')}</div>
+  <label>Bannir par identifiant</label><div style="display:flex;gap:8px"><input type="text" id="banid" inputmode="numeric" placeholder="ID Telegram"><button class="btn sm" data-a="banid">Bannir</button></div>
+  <h2>Derniers morceaux</h2>
+  ${s.recentTracks.length ? `<div class="list">${s.recentTracks.map((t) => tcard(t, `<button class="btn alt sm" data-a="del" data-id="${t.id}">Retirer</button>`)).join('')}</div>` : '<p class="mut">Aucun morceau publié.</p>'}`;
+  sync();
+};
+
+/* ---------- Social : accueil, artistes, chat, profil ---------- */
+const gr = (i) => { const h = (i * 67) % 360; return `linear-gradient(135deg,hsl(${h} 72% 62%),hsl(${(h + 55) % 360} 68% 30%))`; };
+const ch0 = (x) => ([...String(x || '?')][0] || '?').toUpperCase();
+const art = (t) => `<div class="art" style="background:${gr(t.id)}">${t.cover ? `<img src="${esc(t.cover)}" loading="lazy" alt="">` : `<span>${esc(ch0(t.title))}</span>`}</div>`;
+const avt = (u, z = 44) => `<div class="avt" style="width:${z}px;height:${z}px;font-size:${Math.round(z * .42)}px;${u.photo ? '' : 'background:' + gr(u.id % 997)}">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(ch0(u.name))}${u.online ? '<i class="dot"></i>' : ''}</div>`;
+const heart = (t) => `<button class="ic${S.likes.has(t.id) ? ' on' : ''}" data-a="like" data-id="${t.id}">${S.likes.has(t.id) ? '♥' : '♡'} <span>${t.likes || 0}</span></button>`;
+const hm = (t) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const ago = (t) => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? "à l'instant" : m < 60 ? m + ' min' : m < 1440 ? Math.floor(m / 60) + ' h' : Math.floor(m / 1440) + ' j'; };
+const followBtn = (a) => a.id === S.me.id ? '' : `<button class="btn sm ${S.following.has(a.id) ? 'alt' : ''}" data-a="follow" data-id="${a.id}">${S.following.has(a.id) ? 'Suivi' : 'Suivre'}</button>`;
+const urow = (u, extra = '') => `<div class="ur" data-a="art" data-id="${u.id}">${avt(u, 48)}<div class="ti"><b>${esc(u.name)}</b><span>${u.username ? '@' + esc(u.username) : ''}${u.bio ? ' – ' + esc(u.bio) : ''}</span></div>${extra}</div>`;
+const sheet = (h) => { $('#sh').innerHTML = `<div class="sheet"><button class="x" data-a="closesh">✕</button>${h}</div>`; $('#sh').classList.add('on'); };
+const fmtD = (x) => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+const feat = (t, i, arr) => { TR[t.id] = t; const bars = arr.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join(''); return `<div class="fs"><div class="fb" style="background:${t.cover ? `url(${esc(t.cover)}) center/cover` : gr(t.id)}"></div><div class="fc"><span class="pill">${i === 0 ? 'À LA UNE' : 'LE PLUS AIMÉ'}</span><h2>${esc(t.title)}</h2><p><u data-a="art" data-id="${t.artistId}">${esc(t.artist)}</u> – ${t.plays} écoute(s)</p><div class="chips"><span>${esc(t.genre)}</span>${t.dur ? `<span>${fmtD(t.dur)}</span>` : ''}<span>♡ ${t.likes || 0}</span></div><button class="btn wh" data-a="play" data-id="${t.id}">▶ Écouter</button></div><div class="fa">${art(t)}</div><div class="fbar">${bars}</div></div>`; };
+const trend = (t, i) => { TR[t.id] = t; return `<div class="tc"><div class="cv" data-a="play" data-id="${t.id}">${art(t)}<em>${i}</em><b class="pl pbtn" data-id="${t.id}">▶</b></div><div data-a="open" data-id="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span><small>${t.plays} écoute(s) – ♥ ${t.likes || 0}</small></div></div>`; };
+const scrollEnd = () => window.scrollTo(0, document.body.scrollHeight);
+const msgsHtml = (ms) => ms.length ? ms.map((m) => `<div class="bub ${m.from === S.me.id ? 'me' : ''}">${esc(m.text)}<small>${hm(m.t)}</small></div>`).join('') : '<p class="mut" style="text-align:center;margin-top:40px">Dis bonjour 👋</p>';
+
+let qt;
+function onq(e) {
+  clearTimeout(qt); const q = e.target.value.trim();
+  qt = setTimeout(async () => {
+    const hmEl = $('#hm'), sr = $('#sr'); if (!hmEl) return;
+    if (!q) { hmEl.hidden = false; sr.innerHTML = ''; return; }
+    hmEl.hidden = true;
+    try {
+      const d = await api('search?q=' + encodeURIComponent(q));
+      sr.innerHTML = (d.users.length ? '<h2>Membres</h2>' + d.users.map((u) => urow(u)).join('') : '') + (d.tracks.length ? '<h2>Morceaux</h2><div class="list">' + d.tracks.map((t) => tcard(t, heart(t))).join('') + '</div>' : '') || empty('Aucun résultat', 'Essaie un autre mot.');
+      sync();
+    } catch (er) { toast(er.message); }
+  }, 300);
+}
+
+views.home = async () => {
+  const d = await api('home');
+  $('#app').innerHTML = `<div class="row"><h1>Accueil</h1><button class="btn" data-a="tab" data-t="pub">Devenir artiste</button></div>
+  <input class="srch" id="q" type="text" placeholder="Rechercher un titre, un artiste, un genre" autocomplete="off"><div id="sr"></div>
+  <div id="hm">${d.featured.length ? `<div class="hero2">${d.featured.map(feat).join('')}</div>` : ''}
+  ${d.trending.length ? `<h2>Tendances</h2><div class="rail">${d.trending.map((t, i) => trend(t, i + 1)).join('')}</div>` : empty('Rien à écouter pour le moment', 'Sois le premier à publier un morceau.', '<button class="btn" data-a="tab" data-t="pub">Publier un morceau</button>')}
+  ${d.artists.length ? `<h2>Artistes à suivre</h2><div class="rail">${d.artists.map((a) => `<div class="story" data-a="art" data-id="${a.id}">${avt(a, 64)}<span>${esc(a.name)}</span></div>`).join('')}</div>` : ''}
+  ${d.recent.length ? `<h2>Nouveautés</h2><div class="list">${d.recent.map((t) => tcard(t, heart(t))).join('')}</div>` : ''}</div>`;
+  $('#q').oninput = onq;
+  S.auto = setInterval(() => { const hh = $('.hero2'); if (!hh || !hh.firstElementChild || S.tab !== 'home') return; const st = hh.firstElementChild.offsetWidth + 12; hh.scrollTo({ left: hh.scrollLeft + st >= hh.scrollWidth - 20 ? 0 : hh.scrollLeft + st, behavior: 'smooth' }); }, 6000);
+};
+
+views.artists = async () => {
+  const d = await api('artists');
+  $('#app').innerHTML = '<h1>Musiciens</h1>' + (d.artists.length ? d.artists.map((a) => urow(a, followBtn(a))).join('') : empty('Aucun musicien', 'Les artistes apparaîtront ici dès leur première publication.'));
+};
+
+views.artist = async () => {
+  const d = await api('artist/' + S.arg), u = d.user, self = u.id === S.me.id;
+  $('#app').innerHTML = `<button class="back" data-a="tab" data-t="artists">‹ Musiciens</button>
+  <div class="banner" style="background:${gr(u.id % 997)}"></div>
+  <div class="phead">${avt(u, 92)}<div class="pn"><b>${esc(u.name)}</b><span>${u.username ? '@' + esc(u.username) : ''}</span></div></div>
+  <p class="bio">${u.bio ? esc(u.bio) : '<span class="mut">Aucune bio pour le moment.</span>'}</p>
+  <div class="grid3"><div class="stat"><b>${n(u.tracks)}</b><span>Morceaux</span></div><div class="stat"><b>${n(u.followers)}</b><span>Abonnés</span></div><div class="stat"><b>${n(u.wins)}</b><span>Victoires</span></div></div>
+  ${self ? '' : `<div class="two">${followBtn(u)}<button class="btn alt" data-a="chat" data-id="${u.id}">💬 Écrire</button></div>`}
+  <h2>Morceaux</h2>${d.tracks.length ? `<div class="list">${d.tracks.map((t) => tcard(t, heart(t))).join('')}</div>` : empty('Aucun morceau', 'Cet artiste n\'a rien publié pour le moment.')}`;
+};
+
+views.chat = async () => { S.chats = await api('chats'); drawChat(); };
+function drawChat() {
+  const d = S.chats, f = S.cf || 'all';
+  const list = d.chats.filter((c) => f === 'all' || (f === 'unread' && c.unread) || (f === 'artists' && c.user.artist));
+  $('#app').innerHTML = `<h1>Chat</h1><input class="srch" id="cq" type="text" placeholder="Chercher quelqu'un (@username ou nom)" autocomplete="off"><div id="cs"></div>
+  <div id="cm">${d.active.length ? `<h3 class="lab">ACTIFS RÉCEMMENT</h3><div class="rail">${d.active.map((u) => `<div class="story" data-a="chat" data-id="${u.id}">${avt(u, 60)}<span>${esc(u.name)}</span></div>`).join('')}</div>` : ''}
+  <div class="chips" style="margin-top:14px">${[['all', 'Toutes'], ['unread', 'Non lues'], ['artists', 'Artistes']].map(([k, l]) => `<button class="${f === k ? 'on' : ''}" data-a="cf" data-k="${k}">${l}</button>`).join('')}</div>
+  ${list.length ? list.map((c) => `<div class="ur" data-a="chat" data-id="${c.user.id}">${avt(c.user, 52)}<div class="ti"><b>${esc(c.user.name)}</b><span>${c.mine ? 'Toi : ' : ''}${esc(c.last)}</span></div>${c.unread ? `<span class="badge">${c.unread}</span>` : ''}</div>`).join('') : empty('Aucune conversation', 'Cherche quelqu\'un ci-dessus, ou touche « Écrire » sur la page d\'un artiste.')}</div>`;
+  let t; $('#cq').oninput = (e) => { clearTimeout(t); const q = e.target.value.trim(); t = setTimeout(async () => {
+    $('#cm').hidden = !!q; if (!q) { $('#cs').innerHTML = ''; return; }
+    try { const r = await api('search?q=' + encodeURIComponent(q)); $('#cs').innerHTML = r.users.length ? r.users.map((u) => urow(u).replace('data-a="art"', 'data-a="chat"')).join('') : empty('Personne trouvé', 'Vérifie l\'orthographe.'); } catch (er) { toast(er.message); }
+  }, 300); };
+}
+
+views.thread = async () => {
+  const d = await api('chat/' + S.arg), u = d.user;
+  document.body.classList.add('thr');
+  $('#app').innerHTML = `<div class="thh"><button class="back" data-a="tab" data-t="chat">‹</button><div class="ur" style="padding:0" data-a="art" data-id="${u.id}">${avt(u, 40)}<div class="ti"><b>${esc(u.name)}</b><span>${u.online ? 'En ligne' : 'Hors ligne'}</span></div></div></div>
+  <div id="msgs" data-n="${d.msgs.length}">${msgsHtml(d.msgs)}</div>
+  <div class="comp"><input id="mi" type="text" maxlength="500" placeholder="Écrire un message…" autocomplete="off"><button class="btn" data-a="send">Envoyer</button></div>`;
+  $('#mi').onkeydown = (e) => { if (e.key === 'Enter') actions.send(); };
+  scrollEnd();
+  S.poll = setInterval(async () => {
+    if (S.tab !== 'thread') return;
+    try { const r = await api('chat/' + S.arg), el = $('#msgs'); if (el && +el.dataset.n !== r.msgs.length) { el.dataset.n = r.msgs.length; el.innerHTML = msgsHtml(r.msgs); scrollEnd(); } } catch (e) {}
+  }, 4000);
+};
+
+views.me = async () => {
+  const [d, f] = await Promise.all([api('mine'), api('favs')]), m = S.me, s = d.stats, done = (m.bio ? 1 : 0) + (d.tracks.length ? 1 : 0), fav = S.ptab === 'fav';
+  const list = fav ? f.tracks : d.tracks;
+  $('#app').innerHTML = `<div class="banner" style="background:${gr(m.id % 997)}"></div>
+  <div class="phead">${avt(m, 92)}<div class="pn"><b>${esc(m.name)}</b><span>${m.username ? '@' + esc(m.username) : 'Sans nom d\'utilisateur'}</span></div></div>
+  <p class="bio">${m.bio ? esc(m.bio) : '<span class="mut">Ajoute une bio pour te présenter.</span>'}</p>
+  <div class="two"><button class="btn" data-a="edit">Modifier le profil</button><button class="btn alt" data-a="share">Partager</button></div>
+  ${done < 2 ? `<div class="card cp"><b>Complète ton profil – ${done}/2</b><div class="pbar"><i style="width:${done * 50}%"></i></div><div class="two">${m.bio ? '' : '<button class="btn alt sm" data-a="edit">+ Ajouter une bio</button>'}${d.tracks.length ? '' : '<button class="btn alt sm" data-a="tab" data-t="pub">+ Devenir artiste</button>'}</div></div>` : ''}
+  <div class="grid"><div class="stat"><b>${n(s.tracks)}</b><span>Morceaux</span></div><div class="stat"><b>${n(s.plays)}</b><span>Écoutes</span></div><div class="stat"><b>${n(s.votes)}</b><span>Votes reçus</span></div><div class="stat"><b>${n(s.wins)}</b><span>Victoires</span></div></div>
+  <div class="seg" style="margin-top:18px"><button class="${fav ? '' : 'on'}" data-a="pt" data-k="mine">Mes morceaux</button><button class="${fav ? 'on' : ''}" data-a="pt" data-k="fav">Favoris</button></div>
+  ${list.length ? `<div class="list">${list.map((t) => tcard(t, fav ? heart(t) : `<button class="btn alt sm" data-a="del" data-id="${t.id}">Retirer</button>`)).join('')}</div>` : empty(fav ? 'Aucun favori' : 'Aucun morceau', fav ? 'Touche ☆ sur un morceau pour le retrouver ici.' : 'Publie ton premier son pour entrer dans les battles.', fav ? '' : '<button class="btn" data-a="tab" data-t="pub">Publier un morceau</button>')}
+  <details><summary>Règles de Punchline</summary><p>1. Publie uniquement tes propres créations.<br>2. Aucun contenu haineux, violent ou illégal.<br>3. Pas de triche : faux comptes et votes achetés sont interdits.<br>4. Un morceau non conforme est supprimé et le compte peut être banni.</p></details>
+  <button class="btn alt" style="margin-top:14px" data-a="link" data-u="${esc(S.cfg.contact)}">Contacter ${esc(S.cfg.ownerName)}</button>
+  <button class="btn alt" style="margin-top:10px" data-a="welcome">Revoir l'accueil</button>`;
+  sync();
+};
+
+async function openTrack(id) {
+  const t = TR[id]; if (!t) return;
+  sheet(`<div class="tsh">${art(t)}<h2>${esc(t.title)}</h2><div class="sub"><u data-a="art" data-id="${t.artistId}">${esc(t.artist)}</u> – ${esc(t.genre)}</div>
+  <div class="acts"><button class="ic" data-a="play" data-id="${t.id}">▶ Écouter</button>${heart(t)}<button class="ic${S.favs.has(t.id) ? ' on' : ''}" data-a="fav" data-id="${t.id}">${S.favs.has(t.id) ? '★ Favori' : '☆ Favori'}</button></div>
+  <h3 class="lab">COMMENTAIRES</h3><div id="cmts" class="mut">Chargement…</div>
+  <div class="cin"><input type="text" id="ci" maxlength="300" placeholder="Ajouter un commentaire…"><button class="btn" data-a="comment" data-id="${t.id}">Envoyer</button></div></div>`);
+  loadCm(id);
+}
+async function loadCm(id) {
+  try {
+    const d = await api('comments/' + id);
+    $('#cmts').innerHTML = d.comments.length ? d.comments.map((c) => `<div class="cm">${avt(c.user, 34)}<div style="flex:1;min-width:0"><b>${esc(c.user.name)}</b> <small>${ago(c.t)}</small><p>${esc(c.text)}</p></div>${(c.uid === S.me.id || S.owner) ? `<button class="ic" data-a="delc" data-id="${id}" data-c="${c.id}">✕</button>` : ''}</div>`).join('') : 'Sois le premier à commenter.';
+  } catch (e) { $('#cmts').textContent = e.message; }
+}
+
+/* ---------- Style Spotygram : icônes, fonds d'écran, hub, à propos, paramètres ---------- */
+const IC = {
+  home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  hub: '<rect x="3" y="3" width="15" height="6" rx="2"/><rect x="3" y="13" width="10" height="6" rx="2"/><path d="M18 13v7M14.5 16.5h7"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.5-2-3.5-2.3 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 3a7.6 7.6 0 0 0-1.7 1l-2.3-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 2l-2 1.5 2 3.5 2.3-1a7.6 7.6 0 0 0 1.7 1l.4 3h4l.4-3a7.6 7.6 0 0 0 1.7-1l2.3 1 2-3.5z"/>',
+};
+const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const LOGO = '<svg viewBox="0 0 48 48"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1e8ff"/><stop offset="1" stop-color="#8d9bff"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="#0b0816"/><rect x="18" y="8" width="12" height="20" rx="6" fill="none" stroke="url(#lg)" stroke-width="3"/><path d="M13 24q0 11 11 11t11-11M24 35v6" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="26" rx="21" ry="7" transform="rotate(-14 24 26)" fill="none" stroke="#8d9bff" stroke-width="2" opacity=".8"/></svg>';
+function drawHeader() { $('.top').innerHTML = `<div class="brand">${LOGO}<b>Punchline</b></div><div class="hb"><button data-a="bell" aria-label="Notifications">${svg('bell')}<i class="bd" id="bd" hidden></i></button><button data-a="gear" aria-label="Paramètres">${svg('gear')}</button></div>`; }
+
+const DEFS = '<defs>'
+ + '<linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3c66"/><stop offset="1" stop-color="#0a1022"/></linearGradient>'
+ + '<linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ff2d2"/><stop offset="1" stop-color="#1b86b8"/></linearGradient>'
+ + '<linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bcc6ff"/><stop offset="1" stop-color="#5663e8"/></linearGradient>'
+ + '<linearGradient id="gm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f99d6"/><stop offset=".5" stop-color="#f3f5ff"/><stop offset="1" stop-color="#7d86c0"/></linearGradient>'
+ + '<linearGradient id="gn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff86c2"/><stop offset="1" stop-color="#7d63ff"/></linearGradient>'
+ + '<filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter></defs>';
+const G = (x, y, r, s, inner) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${inner}</g>`;
+const phone = (x, y, r, s) => G(x, y, r, s, '<ellipse cx="0" cy="10" rx="95" ry="145" fill="#2ee6c8" opacity=".4" filter="url(#bl)"/><rect x="-62" y="-112" width="124" height="224" rx="24" fill="url(#gp)" stroke="#8f9cff" stroke-opacity=".6" stroke-width="3"/><rect x="-53" y="-102" width="106" height="204" rx="17" fill="url(#gs)"/><rect x="-18" y="-99" width="36" height="8" rx="4" fill="#0a1022"/><g fill="#fff" opacity=".93"><circle cx="-14" cy="28" r="15"/><circle cx="20" cy="12" r="13"/><path d="M-1 28V-36l36-12v60" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></g><g fill="#fff" opacity=".7"><rect x="-38" y="62" width="6" height="14" rx="3"/><rect x="-26" y="54" width="6" height="30" rx="3"/><rect x="-14" y="58" width="6" height="22" rx="3"/><rect x="-2" y="48" width="6" height="40" rx="3"/><rect x="10" y="56" width="6" height="26" rx="3"/><rect x="22" y="60" width="6" height="18" rx="3"/></g><path d="M-53 -102H12L-53 42Z" fill="#fff" opacity=".13"/>');
+const phones = (x, y, r, s) => G(x, y, r, s, '<path d="M-72 22C-72 -86 72 -86 72 22" fill="none" stroke="url(#gh)" stroke-width="18" stroke-linecap="round"/><path d="M-72 22C-72 -78 72 -78 72 22" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><rect x="-96" y="6" width="40" height="78" rx="20" fill="url(#gh)"/><rect x="56" y="6" width="40" height="78" rx="20" fill="url(#gh)"/><rect x="-92" y="14" width="16" height="62" rx="8" fill="#171c4a" opacity=".8"/><rect x="76" y="14" width="16" height="62" rx="8" fill="#171c4a" opacity=".8"/><path d="M-76 84C-76 150 10 130 34 190" fill="none" stroke="#bcc6ff" stroke-width="3.5" stroke-linecap="round"/>');
+const mic = (x, y, r, s) => G(x, y, r, s, '<rect x="-28" y="-80" width="56" height="100" rx="28" fill="url(#gm)"/><path d="M-28 -52H28M-28 -34H28M-28 -16H28M-28 2H28" stroke="#4a5593" stroke-opacity=".6" stroke-width="2.5"/><rect x="-30" y="-8" width="60" height="9" rx="4" fill="#4a5593"/><path d="M-46 -10Q-46 50 0 50Q46 50 46 -10" fill="none" stroke="#a3aef0" stroke-width="7" stroke-linecap="round"/><path d="M0 50V128M-38 132H38" stroke="#a3aef0" stroke-width="8" stroke-linecap="round"/><rect x="-18" y="-72" width="9" height="60" rx="4.5" fill="#fff" opacity=".45"/>');
+const shoe = (x, y, r, s) => G(x, y, r, s, '<ellipse cx="0" cy="96" rx="175" ry="12" fill="#000" opacity=".4"/><path d="M-150 52Q-158 52-158 66V74H150Q162 66 154 50Q124 40 96 28Q56 10 36 -26L-14 -40Q-58 -62-104 -22Q-132 4-150 52Z" fill="url(#gn)"/><path d="M-160 70H156Q166 70 164 82Q154 98 134 98H-136Q-158 98-162 82Z" fill="#f4f1ff"/><path d="M-96 34Q-10 -22 74 32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".92"/><path d="M-22 -30l22 10M-6 -22l22 10M10 -14l22 10M26 -6l22 10" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>');
+const vinyl = (x, y, r, s) => G(x, y, r, s, '<circle r="90" fill="#0c0a1c" stroke="#8f9cff" stroke-opacity=".45" stroke-width="3"/><circle r="70" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/><circle r="52" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/><circle r="30" fill="url(#gn)"/><circle r="5" fill="#0c0a1c"/><path d="M-70 -50A86 86 0 0 1 20 -84" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>');
+const note = (x, y, r, s, c) => G(x, y, r, s, `<g fill="${c}" opacity=".85"><circle cx="-8" cy="22" r="10"/><circle cx="22" cy="14" r="10"/><path d="M2 22V-26l30-8v48" fill="none" stroke="${c}" stroke-width="5"/></g>`);
+const spark = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-10Q0 0 10 0Q0 0 0 10Q0 0-10 0Q0 0 0-10Z" fill="${c || '#fff'}"/>`;
+const bokeh = (l, c) => l.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".16"/>`).join('');
+const rain = (c) => `<g stroke="${c}" stroke-opacity=".2" stroke-width="2">` + Array.from({ length: 24 }, (_, i) => `<path d="M${i * 18} ${(i * 97) % 800} l-10 44"/>`).join('') + '</g>';
+const wordArt = (t, c, x, y, r) => `<text x="${x}" y="${y}" font-size="128" font-weight="900" font-family="Arial Black,Impact,sans-serif" fill="none" stroke="${c}" stroke-opacity=".38" stroke-width="3" transform="rotate(${r} 200 ${y})">${t}</text>`;
+const SV = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">${DEFS}${inner}</svg>`;
+const bgd = (a, b, c) => `<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><rect width="400" height="800" fill="url(#a)"/>`;
+const WALLS = [
+  { n: 'Studio', svg: SV(bgd('#0a2236', '#14506b', '#07111d') + rain('#bfe6ff') + wordArt('PUNCHLINE', '#7fe9ff', -40, 560, -18) + bokeh([[60, 120, 40], [330, 90, 30], [360, 400, 50], [40, 700, 36]], '#7fe9ff') + phone(215, 290, -17, 1.55) + phones(125, 620, 14, 1.15) + mic(338, 640, 10, .85) + spark(60, 300, 1.6, '#fff') + spark(350, 200, 1.2, '#7fe9ff') + spark(300, 500, 1, '#fff')) },
+  { n: 'Sneaker', svg: SV(bgd('#150f3b', '#3a1d78', '#0b0922') + wordArt('SNEAKER', '#cbb9ff', -30, 470, -14) + bokeh([[330, 330, 46], [50, 560, 38], [370, 700, 30]], '#f5a3dc') + vinyl(305, 140, 0, .95) + phone(105, 260, -12, 1.05) + shoe(205, 610, -10, 1.15) + note(330, 400, 12, 1, '#f5a3dc') + note(60, 470, -14, .8, '#8d9bff') + spark(220, 120, 1.4, '#fff') + spark(40, 90, 1, '#cbb9ff')) },
+  { n: 'Spotlight', svg: SV(bgd('#2b0f4d', '#7a2c92', '#120929') + '<path d="M130 0H270L420 800H-20Z" fill="#fff" opacity=".07"/>' + bokeh([[60, 200, 44], [340, 150, 34], [350, 560, 48], [50, 600, 30]], '#ffd0ee') + mic(215, 290, -8, 1.95) + phones(105, 680, -16, 1.0) + phone(320, 650, 14, .9) + note(330, 330, 12, 1.1, '#fff') + note(70, 380, -12, .9, '#ffd0ee') + spark(340, 80, 1.4, '#fff') + spark(70, 90, 1.1, '#ffd0ee') + spark(300, 520, 1, '#fff')) },
+  { n: 'Sakura beat', svg: SV(bgd('#331256', '#c25aa6', '#150b30') + '<ellipse cx="200" cy="330" rx="195" ry="58" transform="rotate(-16 200 330)" fill="none" stroke="#f5a3dc" stroke-opacity=".65" stroke-width="7"/>' + wordArt('PUNCHLINE', '#ffd0ee', -40, 520, -16) + phones(200, 330, -6, 1.9) + phone(305, 650, 18, .95) + note(80, 600, -12, 1.1, '#fff') + note(330, 120, 14, .9, '#ffd0ee') + '<g fill="#f5a3dc" opacity=".9"><ellipse cx="60" cy="150" rx="7" ry="11" transform="rotate(-30 60 150)"/><ellipse cx="320" cy="260" rx="7" ry="11" transform="rotate(30 320 260)"/><ellipse cx="90" cy="480" rx="7" ry="11" transform="rotate(10 90 480)"/><ellipse cx="350" cy="470" rx="7" ry="11" transform="rotate(-20 350 470)"/></g>' + spark(60, 60, 1.4, '#fff') + spark(340, 400, 1.2, '#ffd0ee')) },
+];
+S.wall = +lsGet('pl_wall') || 0;
+const wallUrl = (i) => 'url("data:image/svg+xml,' + encodeURIComponent(WALLS[i].svg) + '")';
+const applyWall = () => { $('#wall').style.backgroundImage = wallUrl(S.wall); };
+
+function hubDecor() {
+  const h1 = $('#app h1'); if (!h1) return;
+  h1.textContent = 'Hub';
+  h1.insertAdjacentHTML('afterend', `<div class="seg">${[['battle', 'Battle'], ['top', 'Classement']].map(([k, l]) => `<button class="${(S.hub || 'battle') === k ? 'on' : ''}" data-a="hubt" data-k="${k}">${l}</button>`).join('')}</div>`);
+}
+views.hub = async () => { S.hub = S.hub || 'battle'; if (S.hub === 'battle') await views.battle(); else await views.top(); hubDecor(); sync(); };
+
+const row = (a, t, sub, data = '') => `<div class="rw" data-a="${a}" ${data}><div><b>${t}</b><span>${sub}</span></div><i>›</i></div>`;
+const RULES = '<p>1. Publie uniquement tes propres créations.</p><p>2. Aucun contenu haineux, violent ou illégal.</p><p>3. Pas de triche : faux comptes et votes achetés sont interdits.</p><p>4. Un morceau non conforme est supprimé et le compte peut être banni.</p>';
+views.about = async () => {
+  $('#app').innerHTML = `<h1>À propos</h1>
+  <div class="card ab">${LOGO}<div><b>Punchline</b><p>Tes talents, tes battles, directement dans Telegram.</p><span class="chip">Version 1.1</span></div></div>
+  <h3 class="lab">RÉGLAGES</h3><div class="card grp">${row('gear', 'Ouvrir les paramètres', 'Fond d\'écran, lecture, notifications, aide.')}</div>
+  <h3 class="lab">INFORMATIONS</h3><div class="card grp">${row('rules', 'Règles d\'utilisation', 'Ce qui est autorisé sur Punchline.')}${row('bot', 'Ouvrir le bot', '@' + esc(S.cfg.botName) + ' sur Telegram.')}${row('link', 'Contacter le créateur', esc(S.cfg.ownerName), `data-u="${esc(S.cfg.contact)}"`)}</div>
+  ${S.owner ? `<h3 class="lab">CRÉATEUR</h3><div class="card grp">${row('tab', 'Espace créateur', 'Statistiques, battles, diffusion et modération.', 'data-t="admin"')}</div>` : ''}`;
+};
+views.settings = async () => {
+  $('#app').innerHTML = `<button class="back" data-a="tab" data-t="about">‹ À propos</button><h1>Paramètres</h1>
+  <h3 class="lab">APPARENCE</h3><div class="walls">${WALLS.map((w, i) => `<div class="wp${i === S.wall ? ' on' : ''}" data-a="wall" data-i="${i}" style='background-image:${wallUrl(i)}'><span>${w.n}</span></div>`).join('')}</div>
+  <h3 class="lab">LECTURE</h3><div class="card grp"><div class="rw" data-a="auto"><div><b>Enchaîner les morceaux</b><span>Lance automatiquement le suivant.</span></div><div class="sw${lsGet('pl_auto') !== '0' ? ' on' : ''}" id="swa"></div></div></div>
+  <h3 class="lab">NOTIFICATIONS</h3><div class="card grp"><div class="rw" data-a="notif"><div><b>Nouveaux morceaux</b><span>Reçois un message du bot à chaque publication.</span></div><div class="sw${S.notif ? ' on' : ''}" id="swn"></div></div></div>
+  <h3 class="lab">AIDE</h3><div class="card grp">${row('rules', 'Règles d\'utilisation', 'Ce qui est autorisé.')}${row('link', 'Contacter le créateur', esc(S.cfg.ownerName), `data-u="${esc(S.cfg.contact)}"`)}</div>`;
+};
+async function openNotifs() {
+  sheet('<h2 style="margin-top:0">Notifications</h2><div id="nl" class="mut">Chargement…</div>');
+  try {
+    const d = await api('notifs');
+    $('#nl').innerHTML = d.items.length ? d.items.map((n) => { if (n.track) TR[n.track.id] = n.track; return `<div class="nt"${n.tid ? ` data-a="open" data-id="${n.tid}"` : ''}><div>${esc(n.text)}</div><small>${ago(n.t)}</small></div>`; }).join('') : 'Rien de nouveau pour le moment.';
+    S.unread = 0; drawNav(); api('notifs/seen', { method: 'POST', body: {} }).catch(() => {});
+  } catch (e) { $('#nl').textContent = e.message; }
+}
+
+/* ---------- Navigation ---------- */
+function drawNav() {
+  const tabs = [['home', 'home', 'Accueil'], ['hub', 'hub', 'Hub'], ['artists', 'star', 'Musiciens'], ['chat', 'chat', 'Chat'], ['me', 'user', 'Profil'], ['about', 'info', 'À propos']];
+  const P = { thread: 'chat', artist: 'artists', pub: 'home', admin: 'about', settings: 'about' };
+  $('#nav').innerHTML = tabs.map(([k, i, l]) => `<button class="${(P[S.tab] || S.tab) === k ? 'on' : ''}" data-a="tab" data-t="${k}">${svg(i)}<span>${l}</span></button>`).join('');
+  const b = $('#bd'); if (b) { b.hidden = !S.unread; b.textContent = S.unread > 9 ? '9+' : S.unread; }
+}
+async function go(tab, arg) {
+  clearInterval(S.poll); clearInterval(S.auto); document.body.classList.remove('thr'); $('#sh').classList.remove('on');
+  S.tab = tab; S.arg = arg; drawNav(); window.scrollTo(0, 0);
+  $('#app').innerHTML = '<div class="load">Chargement…</div>';
+  try { await views[tab](); sync(); } catch (e) { fail(e); }
+}
+function fail(e) {
+  if (e.data && e.data.gate === false) return init();
+  $('#app').innerHTML = empty('Oups', esc(e.message), '<button class="btn alt" data-a="tab" data-t="' + S.tab + '">Réessayer</button>');
+}
+function gateView(g) {
+  $('#nav').innerHTML = '';
+  $('#app').innerHTML = `<h1>Accès réservé</h1><p class="mut">Pour entrer dans l'arène, rejoins notre canal et notre groupe, puis reviens ici.</p>
+  ${g.channel ? `<button class="btn alt" style="margin-bottom:10px" data-a="link" data-u="${esc(g.channel)}">📢 Rejoindre le canal</button>` : ''}
+  ${g.group ? `<button class="btn alt" style="margin-bottom:10px" data-a="link" data-u="${esc(g.group)}">💬 Rejoindre le groupe</button>` : ''}
+  <button class="btn" data-a="recheck">J'ai rejoint, continuer</button>`;
+}
+async function init() {
+  if (!tg || !tg.initData) { $('#app').innerHTML = empty('Ouvre Punchline depuis Telegram', 'Cette application fonctionne uniquement dans Telegram.'); return; }
+  try {
+    const d = await api('me');
+    S.me = d.me; S.owner = d.owner; S.cfg = d;
+    S.unread = d.unread; S.unreadChats = d.unreadChats; S.prefs = d.prefs;
+    S.likes = new Set(d.likes); S.favs = new Set(d.favs); S.following = new Set(d.following);
+    if (!d.gate.ok) return gateView(d.gate);
+    const t = new URLSearchParams(location.search).get('tab');
+    const start = t === 'admin' ? (S.owner ? 'admin' : S.tab) : ['chat', 'home', 'hub', 'artists', 'me', 'about'].includes(t) ? t : S.tab;
+    const tid = new URLSearchParams(location.search).get('track');
+    const run = () => { go(start); if (tid) api('track/' + tid).then((r) => { TR[r.track.id] = r.track; openTrack(r.track.id); }).catch(() => {}); };
+    seen() ? run() : welcome(run);
+  } catch (e) { $('#app').innerHTML = empty('Connexion impossible', esc(e.message), '<button class="btn alt" data-a="recheck">Réessayer</button>'); }
+}
+
+/* ---------- Accueil ---------- */
+const HERO = `<svg class="hero" viewBox="0 0 320 250" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1e8ff"/><stop offset="1" stop-color="#8d9bff"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f5a3dc"/><stop offset=".5" stop-color="#8d9bff"/><stop offset="1" stop-color="#7cc4ff"/></linearGradient>
+<path id="sp" d="M0-10Q0 0 10 0Q0 0 0 10Q0 0-10 0Q0 0 0-10Z"/></defs>
+<polygon points="22,22 128,12 118,84 14,92" fill="#120e26" stroke="url(#g1)" stroke-width="2"/>
+<path d="M34,58Q70,32 106,52Q70,76 34,58Z" fill="none" stroke="#e6dcff" stroke-width="2.5"/><circle cx="70" cy="54" r="11" fill="#8d9bff"/><circle cx="70" cy="54" r="5" fill="#0b0816"/><path d="M36,52L26,44M52,42L48,32M72,38L74,28" stroke="#cbb9ff" stroke-width="2" stroke-linecap="round"/>
+<polygon points="214,168 304,158 308,226 206,232" fill="#120e26" stroke="url(#g1)" stroke-width="2"/>
+<circle cx="268" cy="188" r="14" fill="#f5a3dc" opacity=".9"/><path d="M222,218L248,196L266,212L282,200L300,220Z" fill="#8d9bff" opacity=".8"/>
+<ellipse cx="160" cy="122" rx="122" ry="32" transform="rotate(-14 160 122)" fill="none" stroke="url(#g2)" stroke-width="5" opacity=".55"/>
+<rect x="136" y="38" width="48" height="84" rx="24" fill="#1a1535" stroke="url(#g1)" stroke-width="5"/>
+<path d="M142,64H178M142,80H178M142,96H178" stroke="#cbb9ff" stroke-width="2.5" opacity=".8"/>
+<path d="M122,98Q122,146 160,146Q198,146 198,98" fill="none" stroke="url(#g1)" stroke-width="5" stroke-linecap="round"/>
+<path d="M160,146V170M138,172H182" stroke="url(#g1)" stroke-width="5" stroke-linecap="round"/>
+<path d="M30,126A122,32 0 0 0 290,118" transform="rotate(-14 160 122)" fill="none" stroke="url(#g2)" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(104 70)" fill="#f5a3dc"><ellipse cx="0" cy="-9" rx="6" ry="9"/><ellipse cx="0" cy="-9" rx="6" ry="9" transform="rotate(72)"/><ellipse cx="0" cy="-9" rx="6" ry="9" transform="rotate(144)"/><ellipse cx="0" cy="-9" rx="6" ry="9" transform="rotate(216)"/><ellipse cx="0" cy="-9" rx="6" ry="9" transform="rotate(288)"/><circle r="3.5" fill="#fff4fb"/></g>
+<use href="#sp" x="232" y="46" fill="#cbb9ff" transform="translate(232 46) scale(1.4) translate(-232 -46)"/><use href="#sp" x="262" y="92" fill="#f5a3dc"/><use href="#sp" x="46" y="150" fill="#8d9bff"/><use href="#sp" x="196" y="22" fill="#fff"/><use href="#sp" x="290" y="140" fill="#cbb9ff"/>
+<path d="M246,64L258,50M256,72L272,62" stroke="#8d9bff" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
+const seenKey = 'pl_welcome_v1';
+const seen = () => { try { return localStorage.getItem(seenKey) === '1'; } catch (e) { return false; } };
+function welcome(done) {
+  S.after = done || null;
+  const first = esc((S.me.stage || S.me.name).split(' ')[0]);
+  const petals = [8, 24, 41, 58, 73, 90].map((l, i) => `<span class="pt" style="left:${l}%;animation-delay:${-i * 1.6}s;animation-duration:${8 + (i % 3) * 2}s"></span>`).join('');
+  $('#wl').innerHTML = `${petals}${HERO}
+  <div class="wm">PUNCH<b>LINE</b></div>
+  <div class="jp">パンチライン</div>
+  <p class="hi">Bienvenue dans l'arène, ${first} ✨</p>
+  <p class="wt">Ici, les talents s'affrontent : rap, chant, freestyle. Publie ton morceau, défie d'autres artistes et laisse la communauté choisir le gagnant.</p>
+  <div class="feat">
+    <div><i>⚔️</i><p style="margin:0"><b>Affronte</b><span>Une battle démarre chaque jour entre deux artistes.</span></p></div>
+    <div><i>🎧</i><p style="margin:0"><b>Vote</b><span>Écoute les deux morceaux et soutiens ton favori.</span></p></div>
+    <div><i>🏆</i><p style="margin:0"><b>Grimpe</b><span>Chaque victoire te rapproche du haut du classement.</span></p></div>
+  </div>
+  <div class="enter"><button class="btn" data-a="enter" style="max-width:340px">Entrer dans l'arène</button></div>`;
+  $('#wl').classList.add('on'); $('#wl').scrollTop = 0;
+}
+
+/* ---------- Actions ---------- */
+async function upload() {
+  const f = $('#file').files[0], title = $('#title').value.trim();
+  if (!title) return toast('Ajoute un titre.');
+  if (!f) return toast('Choisis un fichier audio.');
+  if (f.size > S.cfg.maxMb * 1048576) return toast(`Fichier trop lourd (max ${S.cfg.maxMb} Mo).`);
+  if (!$('#acc').checked) return toast('Accepte les règles pour publier.');
+  const dur = await new Promise((r) => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => r(Math.round(a.duration) || 0); a.onerror = () => r(0); a.src = URL.createObjectURL(f); setTimeout(() => r(0), 3000); });
+  const fd = new FormData(), st = $('#stage');
+  if (st) fd.append('stage', st.value.trim());
+  fd.append('title', title); fd.append('genre', $('#genre').value); fd.append('accept', 'true'); fd.append('audio', f); fd.append('dur', dur);
+  const cv = $('#cover').files[0];
+  if (cv) { if (cv.size > 3145728) return toast('Pochette trop lourde (3 Mo max).'); fd.append('cover', cv); }
+  const btn = $('#up'), bar = $('#pg'); btn.disabled = true; btn.textContent = 'Envoi en cours…'; bar.style.display = 'block';
+  const x = new XMLHttpRequest();
+  x.open('POST', 'api/upload'); x.setRequestHeader('x-init-data', tg.initData);
+  x.upload.onprogress = (e) => { if (e.lengthComputable) bar.firstElementChild.style.width = (e.loaded / e.total) * 100 + '%'; };
+  const reset = (m) => { toast(m); btn.disabled = false; btn.textContent = 'Publier le morceau'; bar.style.display = 'none'; };
+  x.onload = () => {
+    let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {}
+    if (x.status === 200) { if (st && st.value.trim()) S.me.stage = st.value.trim(); toast('Morceau publié !'); go('me'); } else reset(j.error || 'Échec de la publication.');
+  };
+  x.onerror = () => reset('Connexion perdue, réessaie.');
+  x.send(fd);
+}
+
+const actions = {
+  bell: () => openNotifs(),
+  gear: () => go('settings'),
+  hubt: (d) => { S.hub = d.k; go('hub'); },
+  rules: () => sheet('<h2 style="margin-top:0">Règles d\'utilisation</h2>' + RULES),
+  bot: () => openLink('https://t.me/' + S.cfg.botName),
+  wall: (d) => { S.wall = +d.i; lsSet('pl_wall', d.i); applyWall(); document.querySelectorAll('.wp').forEach((w, i) => w.classList.toggle('on', i === S.wall)); },
+  auto: () => { const on = lsGet('pl_auto') === '0'; lsSet('pl_auto', on ? '1' : '0'); $('#swa').classList.toggle('on', on); },
+  notif: async () => { try { const r = await api('settings', { method: 'POST', body: { notif: !S.notif } }); S.notif = r.notif; $('#swn').classList.toggle('on', S.notif); toast(S.notif ? 'Notifications activées' : 'Notifications coupées'); } catch (e) { toast(e.message); } },
+  art: (d) => go('artist', +d.id),
+  chat: (d) => go('thread', +d.id),
+  cf: (d) => { S.cf = d.k; drawChat(); },
+  pt: (d) => { S.ptab = d.k; go('me'); },
+  closesh: () => $('#sh').classList.remove('on'),
+  open: (d) => openTrack(+d.id),
+  openp: () => { if (cur) openTrack(cur); },
+  plike: () => { if (cur) actions.like({ id: cur }); },
+  prev: () => step(-1),
+  next: () => step(1),
+  like: async (d) => {
+    try {
+      const id = +d.id, r = await api('like/' + id, { method: 'POST', body: {} });
+      r.on ? S.likes.add(id) : S.likes.delete(id); if (TR[id]) TR[id].likes = r.likes;
+      document.querySelectorAll(`[data-a=like][data-id="${id}"]`).forEach((b) => { b.classList.toggle('on', r.on); b.innerHTML = (r.on ? '♥' : '♡') + ' <span>' + r.likes + '</span>'; });
+      if (cur === id) $('#plk').textContent = r.on ? '♥' : '♡';
+    } catch (e) { toast(e.message); }
+  },
+  fav: async (d) => {
+    try {
+      const id = +d.id, r = await api('fav/' + id, { method: 'POST', body: {} });
+      r.on ? S.favs.add(id) : S.favs.delete(id);
+      document.querySelectorAll(`[data-a=fav][data-id="${id}"]`).forEach((b) => { b.classList.toggle('on', r.on); b.textContent = r.on ? '★ Favori' : '☆ Favori'; });
+      toast(r.on ? 'Ajouté aux favoris' : 'Retiré des favoris');
+    } catch (e) { toast(e.message); }
+  },
+  follow: async (d) => {
+    try { const id = +d.id, r = await api('follow/' + id, { method: 'POST', body: {} }); r.on ? S.following.add(id) : S.following.delete(id); go(S.tab, S.arg); } catch (e) { toast(e.message); }
+  },
+  comment: async (d) => {
+    const i = $('#ci'), text = i.value.trim(); if (!text) return;
+    try { await api('comments/' + d.id, { method: 'POST', body: { text } }); i.value = ''; loadCm(+d.id); } catch (e) { toast(e.message); }
+  },
+  delc: async (d) => { try { await api(`comments/${d.id}/${d.c}`, { method: 'DELETE' }); loadCm(+d.id); } catch (e) { toast(e.message); } },
+  send: async () => {
+    const i = $('#mi'), text = i.value.trim(); if (!text) return; i.value = '';
+    try { await api('chat/' + S.arg, { method: 'POST', body: { text } }); const r = await api('chat/' + S.arg), el = $('#msgs'); el.dataset.n = r.msgs.length; el.innerHTML = msgsHtml(r.msgs); scrollEnd(); } catch (e) { toast(e.message); i.value = text; }
+  },
+  edit: () => sheet(`<h2 style="margin-top:0">Modifier le profil</h2><label>Pseudo</label><input type="text" id="ep" maxlength="30" value="${esc(S.me.stage)}" placeholder="${esc(S.me.real)}"><label>Bio</label><textarea id="eb" maxlength="160" placeholder="Parle de toi en une phrase…">${esc(S.me.bio)}</textarea><button class="btn" style="margin-top:14px" data-a="saveprof">Enregistrer</button>`),
+  saveprof: async () => { try { const r = await api('profile', { method: 'POST', body: { stage: $('#ep').value, bio: $('#eb').value } }); S.me = r.me; toast('Profil mis à jour !'); go('me'); } catch (e) { toast(e.message); } },
+  share: () => { const b = S.cfg.botName; if (!b) return toast('Lien indisponible.'); openLink('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/' + b) + '&text=' + encodeURIComponent('Rejoins-moi sur Punchline, l\'arène des talents !')); },
+  enter: () => { $('#wl').classList.remove('on'); try { localStorage.setItem(seenKey, '1'); } catch (e) {} const f = S.after; S.after = null; if (f) f(); },
+  welcome: () => welcome(null),
+  tab: (d) => go(d.t),
+  seg: (d) => { S.seg = d.k; drawTop(); },
+  play: (d, el) => { const box = el.closest('.list,.rail,.ring,.hero2'); if (box) Q = [...new Set([...box.querySelectorAll('[data-a=play][data-id]')].map((x) => +x.dataset.id))]; play(+d.id); },
+  toggle: () => { if (cur) au.paused ? au.play() : au.pause(); },
+  link: (d) => openLink(d.u),
+  recheck: () => init(),
+  upload,
+  vote: async (d, el) => {
+    el.disabled = true;
+    try { await api('vote', { method: 'POST', body: { battleId: +d.b, pick: d.p } }); toast('Vote enregistré !'); go('hub'); }
+    catch (e) { toast(e.message); go('hub'); }
+  },
+  del: (d) => ask('Retirer ce morceau ?', async () => {
+    try { await api('track/' + d.id, { method: 'DELETE' }); toast('Morceau retiré.'); go(S.tab); } catch (e) { toast(e.message); }
+  }),
+  rotate: () => ask('Terminer la battle en cours et en lancer une nouvelle ?', async () => {
+    try { await api('admin/battle', { method: 'POST', body: {} }); toast('Nouvelle battle lancée !'); go('admin'); } catch (e) { toast(e.message); }
+  }),
+  broadcast: () => {
+    const text = $('#bc').value.trim(); if (!text) return toast('Écris ton message.');
+    ask('Envoyer ce message à tous les membres ?', async () => {
+      try { const r = await api('admin/broadcast', { method: 'POST', body: { text } }); toast(`Envoi à ${r.total} membre(s) en cours.`); $('#bc').value = ''; } catch (e) { toast(e.message); }
+    });
+  },
+  ban: (d) => ask(d.b === '1' ? 'Bannir cet utilisateur ?' : 'Débannir cet utilisateur ?', async () => {
+    try { await api('admin/ban', { method: 'POST', body: { id: +d.id, ban: d.b === '1' } }); toast('Modifié.'); go('admin'); } catch (e) { toast(e.message); }
+  }),
+  banid: () => {
+    const id = parseInt($('#banid').value, 10); if (!id) return toast('Entre un identifiant valide.');
+    ask('Bannir l\'utilisateur ' + id + ' ?', async () => {
+      try { await api('admin/ban', { method: 'POST', body: { id, ban: true } }); toast('Utilisateur banni.'); go('admin'); } catch (e) { toast(e.message); }
+    });
+  },
+};
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'sh') return actions.closesh();
+  const el = e.target.closest('[data-a]');
+  if (el && actions[el.dataset.a]) { e.preventDefault(); hap(); actions[el.dataset.a](el.dataset, el); }
+});
+
+/* ====== v1.1 : préférences, fond animé, discussion plein écran, paramètres ====== */
+Object.assign(IC, {
+  note: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  vol: '<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>',
+  pal: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.3.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.5"/>',
+});
+const PREF0 = { vol: 100, rate: 1, repeat: 'none', auto: true, anim: true, wall: 'scroll', speed: 'normal', dim: 62, blur: 2, calm: false, haptic: true };
+let P = Object.assign({}, PREF0);
+try { Object.assign(P, JSON.parse(lsGet('pl_prefs') || '{}')); } catch (e) {}
+const savePrefs = () => lsSet('pl_prefs', JSON.stringify(P));
+const hap = () => { if (P.haptic && tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} } };
+
+let wi = 0, wt = null;
+function showWall(i) {
+  const L = document.querySelectorAll('#wall .wl'); if (L.length < 2) return;
+  const nx = L[wi ^ 1]; nx.style.backgroundImage = wallUrl(i); nx.classList.add('on'); L[wi].classList.remove('on'); wi ^= 1;
+}
+function startWall() {
+  clearInterval(wt);
+  const fixed = P.wall === 'scroll' ? 0 : Math.min(Math.max(+P.wall || 0, 0), WALLS.length - 1);
+  showWall(fixed);
+  if (P.wall === 'scroll' && P.anim && !P.calm) {
+    let k = 0;
+    wt = setInterval(() => { k = (k + 1) % WALLS.length; showWall(k); }, { fast: 8000, normal: 15000, slow: 30000 }[P.speed] || 15000);
+  }
+}
+function applyPrefs(rewall = true) {
+  au.volume = Math.min(1, Math.max(0, P.vol / 100)); au.defaultPlaybackRate = P.rate; au.playbackRate = P.rate;
+  const r = document.documentElement.style; r.setProperty('--dim', P.dim / 100); r.setProperty('--blur', P.blur + 'px');
+  document.body.classList.toggle('calm', !!P.calm);
+  if (rewall) startWall();
+}
+au.addEventListener('loadedmetadata', () => { au.playbackRate = P.rate; });
+au.onended = () => {
+  sync();
+  if (P.repeat === 'one') { au.currentTime = 0; au.play().catch(() => {}); return; }
+  if (!P.auto) return;
+  const i = Q.indexOf(cur); if (i < 0) return;
+  if (i === Q.length - 1 && P.repeat !== 'all') return;
+  step(1);
+};
+
+function hubDecor() {
+  const h1 = $('#app h1'); if (!h1) return;
+  h1.textContent = 'Hub';
+  document.querySelectorAll('#app .hubseg').forEach((e) => e.remove());
+  h1.insertAdjacentHTML('afterend', `<div class="seg hubseg">${[['battle', 'Battle'], ['top', 'Classement']].map(([k, l]) => `<button class="${(S.hub || 'battle') === k ? 'on' : ''}" data-a="hubt" data-k="${k}">${l}</button>`).join('')}</div>`);
+}
+
+function drawNav() {
+  const tabs = [['home', 'home', 'Accueil'], ['hub', 'hub', 'Hub'], ['artists', 'star', 'Musiciens'], ['chat', 'chat', 'Chat'], ['me', 'user', 'Profil'], ['about', 'info', 'À propos']];
+  const PM = { thread: 'chat', artist: 'artists', pub: 'home', admin: 'about', settings: 'about' };
+  $('#nav').innerHTML = tabs.map(([k, i, l]) => `<button class="${(PM[S.tab] || S.tab) === k ? 'on' : ''}" data-a="tab" data-t="${k}">${svg(i)}<span>${l}</span>${k === 'chat' && S.unreadChats ? `<em class="nbd">${S.unreadChats > 9 ? '9+' : S.unreadChats}</em>` : ''}</button>`).join('');
+  const b = $('#bd'); if (b) { b.hidden = !S.unread; b.textContent = S.unread > 9 ? '9+' : S.unread; }
+}
+async function pollCounts() {
+  if (!S.me || document.hidden) return;
+  try { const c = await api('counts'); S.unread = c.notifs; S.unreadChats = c.chats; drawNav(); } catch (e) {}
+}
+setInterval(pollCounts, 30000);
+
+/* ---------- Liste des discussions ---------- */
+const dayLbl = (t) => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? hm(t) : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }); };
+function drawChat() {
+  const d = S.chats, f = S.cf || 'all';
+  const list = d.chats.filter((c) => f === 'blocked' ? c.blocked : !c.blocked && (f === 'all' || (f === 'unread' && c.unread) || (f === 'artists' && c.user.artist)));
+  $('#app').innerHTML = `<h1>Chat</h1><input class="srch" id="cq" type="text" placeholder="Chercher quelqu'un (@username ou nom)" autocomplete="off"><div id="cs"></div>
+  <div id="cm">${d.active.length ? `<h3 class="lab">ACTIFS RÉCEMMENT</h3><div class="rail">${d.active.map((u) => `<div class="story" data-a="chat" data-id="${u.id}">${avt(u, 60)}<span>${esc(u.name)}</span></div>`).join('')}</div>` : ''}
+  <div class="chips" style="margin-top:14px">${[['all', 'Toutes'], ['unread', 'Non lues'], ['artists', 'Artistes'], ['blocked', 'Bloqués']].map(([k, l]) => `<button class="${f === k ? 'on' : ''}" data-a="cf" data-k="${k}">${l}</button>`).join('')}</div>
+  ${list.length ? list.map((c) => `<div class="ur" data-a="chat" data-id="${c.user.id}">${avt(c.user, 52)}<div class="ti"><b>${esc(c.user.name)}</b><span>${c.mine ? 'Toi : ' : ''}${esc(c.last)}</span></div><div style="text-align:right"><div class="tm">${dayLbl(c.t)}</div>${c.unread ? `<span class="badge" style="margin-top:4px">${c.unread}</span>` : ''}</div></div>`).join('') : empty(f === 'blocked' ? 'Aucun contact bloqué' : 'Aucune conversation', f === 'blocked' ? 'Les personnes que tu bloques apparaissent ici.' : 'Cherche quelqu\'un ci-dessus, ou touche « Écrire » sur la page d\'un artiste.')}</div>`;
+  let t; $('#cq').oninput = (e) => { clearTimeout(t); const q = e.target.value.trim(); t = setTimeout(async () => {
+    $('#cm').hidden = !!q; if (!q) { $('#cs').innerHTML = ''; return; }
+    try { const r = await api('search?q=' + encodeURIComponent(q)); $('#cs').innerHTML = r.users.length ? r.users.map((u) => urow(u).replace('data-a="art"', 'data-a="chat"')).join('') : empty('Personne trouvé', 'Vérifie l\'orthographe.'); } catch (er) { toast(er.message); }
+  }, 300); };
+}
+
+/* ---------- Discussion plein écran ---------- */
+const EMO = ['😀', '😂', '🥹', '😍', '😎', '🤩', '😭', '😡', '👍', '👏', '🙌', '🔥', '💯', '🎧', '🎤', '🎶', '❤️', '💜', '✨', '🌸', '🎉', '😉', '🤝', '🙏'];
+const TH = { id: 0, tab: 'msgs', d: null, poll: null, emo: false };
+const seenTxt = (u) => (u.online ? 'En ligne' : u.last ? 'Vu il y a ' + ago(u.last) : 'Hors ligne');
+const bubHtml = (m, d) => {
+  const me = m.from === S.me.id, rd = me && m.t <= d.otherRead;
+  const meta = `<small>${hm(m.t)}${me ? (rd ? ' <b class="rd">✓✓</b>' : ' ✓') : ''}</small>`;
+  if (m.type === 'track' && m.track) { TR[m.track.id] = m.track; return `<div class="bub tk ${me ? 'me' : ''}"><div class="trk"><div class="cv" data-a="play" data-id="${m.track.id}">${art(m.track)}<b class="pl pbtn" data-id="${m.track.id}">▶</b></div><div class="ti" data-a="open" data-id="${m.track.id}"><b>${esc(m.track.title)}</b><span>${esc(m.track.artist)}</span></div></div>${meta}</div>`; }
+  return `<div class="bub ${me ? 'me' : ''}">${esc(m.text)}${meta}</div>`;
+};
+async function openThread(id, tab) {
+  try {
+    const d = await api('chat/' + id);
+    TH.id = id; TH.tab = tab || 'msgs'; TH.emo = false; TH.d = d;
+    $('#th').classList.add('on'); document.body.classList.add('thr');
+    drawThread();
+    clearInterval(TH.poll); TH.poll = setInterval(pollThread, 4000);
+    try { tg.BackButton.show(); tg.BackButton.onClick(closeThread); } catch (e) {}
+    pollCounts();
+  } catch (e) { toast(e.message); }
+}
+function closeThread(skipNav) {
+  clearInterval(TH.poll);
+  $('#th').classList.remove('on'); document.body.classList.remove('thr');
+  try { tg.BackButton.hide(); tg.BackButton.offClick(closeThread); } catch (e) {}
+  if (skipNav !== true && S.tab === 'chat') go('chat');
+}
+async function pollThread() {
+  if (!$('#th').classList.contains('on')) return;
+  try {
+    const d = await api('chat/' + TH.id), o = TH.d;
+    const changed = d.msgs.length !== o.msgs.length || d.otherRead !== o.otherRead || d.blocked !== o.blocked;
+    TH.d = d;
+    if (changed && TH.tab === 'msgs') drawMsgs(false);
+  } catch (e) {}
+}
+function drawThread() {
+  const d = TH.d, u = d.user;
+  $('#th').innerHTML = `<div class="tht"><button class="rb" data-a="thclose" aria-label="Retour">‹</button><div class="ur" data-a="thinfo">${avt(u, 44)}<div class="ti"><b>${esc(u.name)}</b><span>${seenTxt(u)}</span></div></div>
+  <div class="menuw"><button class="rb" data-a="thmenu" aria-label="Menu">⋯</button><div class="menu" id="thm" hidden><button data-a="thprof">Voir le profil artiste</button><button data-a="thinfo">Infos du contact</button><button class="bad" data-a="thblock">${d.blocked ? 'Débloquer' : 'Bloquer'}</button></div></div></div>
+  <div class="seg thseg">${[['msgs', 'Messages'], ['trk', 'Morceaux'], ['info', 'Infos']].map(([k, l]) => `<button class="${TH.tab === k ? 'on' : ''}" data-a="thtab" data-k="${k}">${l}</button>`).join('')}</div>
+  <div class="thb" id="thb"></div><div id="thc"></div>`;
+  drawThBody();
+}
+function drawMsgs(toEnd) {
+  const d = TH.d, box = $('#thb'); if (!box || TH.tab !== 'msgs') return;
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+  box.innerHTML = d.msgs.length ? d.msgs.map((m) => bubHtml(m, d)).join('') : `<div class="thempty"><div class="big">👋</div><p>Dis bonjour à ${esc(d.user.name)}.</p><div class="qr">${['👋', '🔥', '🎧', '❤️'].map((e) => `<button data-a="thq" data-e="${e}">${e}</button>`).join('')}</div></div>`;
+  sync(); if (toEnd || near) box.scrollTop = box.scrollHeight;
+}
+function drawThBody() {
+  const d = TH.d, u = d.user, box = $('#thb'), c = $('#thc');
+  if (TH.tab === 'msgs') {
+    drawMsgs(true);
+    c.innerHTML = d.blocked ? `<div class="blk">Tu as bloqué ${esc(u.name)}. <u data-a="thblock">Débloquer</u></div>`
+      : `<div class="emo" id="emo" ${TH.emo ? '' : 'hidden'}>${EMO.map((e) => `<button data-a="emoji" data-e="${e}">${e}</button>`).join('')}</div><div class="thcomp"><button class="rb" data-a="themo" aria-label="Emojis">😊</button><button class="rb" data-a="thshare" aria-label="Partager un morceau">${svg('note')}</button><input id="mi" type="text" maxlength="500" placeholder="Écrire un message…" autocomplete="off" enterkeyhint="send"><button class="rb go" id="thgo" data-a="thsend" aria-label="Envoyer">👍</button></div>`;
+    const mi = $('#mi');
+    if (mi) { mi.oninput = () => { $('#thgo').textContent = mi.value.trim() ? '➤' : '👍'; }; mi.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); actions.thsend(); } }; }
+  } else if (TH.tab === 'trk') {
+    c.innerHTML = '';
+    box.innerHTML = d.shared.length ? d.shared.map((t) => tcard(t, heart(t))).join('') : `<div class="thempty"><div class="big">🎶</div><p>Aucun morceau partagé.</p><p class="mut sm">Les morceaux que vous vous envoyez apparaissent ici.</p></div>`;
+    sync();
+  } else {
+    c.innerHTML = '';
+    box.innerHTML = `<div class="inf">${avt(u, 150)}<h2>${esc(u.name)}</h2><p class="mut">${u.username ? '@' + esc(u.username) + ' · ' : ''}${u.artist ? 'Artiste' : 'Membre'}</p><p class="mut sm">${seenTxt(u)}</p>
+    <div class="grid3"><div class="stat"><b>${n(d.stats.messages)}</b><span>Messages</span></div><div class="stat"><b>${n(d.stats.tracks)}</b><span>Morceaux</span></div></div>
+    <div class="btnrow"><button class="btn alt sm" data-a="thprof">Voir son profil</button><button class="btn alt sm" data-a="thshare">Partager un morceau</button><button class="btn alt sm bad" data-a="thblock">${d.blocked ? 'Débloquer' : 'Bloquer'}</button></div></div>`;
+  }
+}
+async function sendMsg(body) {
+  try { await api('chat/' + TH.id, { method: 'POST', body }); TH.d = await api('chat/' + TH.id); if (TH.tab === 'msgs') drawMsgs(true); } catch (e) { toast(e.message); }
+}
+document.addEventListener('click', (e) => { const m = $('#thm'); if (m && !m.hidden && !e.target.closest('.menuw')) m.hidden = true; });
+
+/* ---------- Paramètres ---------- */
+const sech = (ic, t) => `<div class="sh2"><i>${svg(ic)}</i><span>${t}</span></div>`;
+const tgl = (a, k, on, t, sub) => `<div class="rw" data-a="${a}" data-k="${k}"><div><b>${t}</b><span>${sub}</span></div><div class="sw${on ? ' on' : ''}"></div></div>`;
+const segp = (k, opts) => `<div class="seg2">${opts.map(([v, l]) => `<button class="${String(P[k]) === String(v) ? 'on' : ''}" data-a="pset" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+const slid = (k, t, min, max, lbl) => `<div class="sl"><div class="top"><span>${t}</span><em id="lb-${k}">${lbl}</em></div><input class="rng" type="range" data-k="${k}" min="${min}" max="${max}" value="${P[k]}" style="--p:${((P[k] - min) / (max - min)) * 100}%"></div>`;
+views.settings = async () => {
+  const pr = S.prefs || {};
+  const faq = [['Comment publier un morceau ?', 'Touche « Devenir artiste » sur l\'accueil, choisis ton fichier audio (mp3, m4a, aac, ogg ou wav, 20 Mo max), ajoute un titre et une pochette si tu veux, accepte les règles puis publie.'], ['Comment suivre un artiste ?', 'Ouvre son profil depuis l\'onglet Musiciens ou en touchant son nom, puis appuie sur « Suivre ».'], ['La musique ne se lance pas', 'Vérifie ta connexion, ferme puis rouvre la Mini App et monte le volume de ton téléphone. Si le problème continue, écris au service.'], ['Comment changer mon nom d\'artiste ou ma bio ?', 'Va dans Profil, touche « Modifier le profil », puis enregistre.']];
+  $('#app').innerHTML = `<div class="sh"><button class="rb" data-a="tab" data-t="about" aria-label="Retour">‹</button><h1>Paramètres</h1></div>
+  ${sech('vol', 'SON')}<div class="card grp">${slid('vol', 'Volume', 0, 100, P.vol + ' %')}<div class="sl"><div class="top"><span>Vitesse de lecture</span></div>${segp('rate', [[0.75, '0,75×'], [1, '1×'], [1.25, '1,25×'], [1.5, '1,5×']])}</div></div>
+  ${sech('play', 'LECTURE')}<div class="card grp">${tgl('ptog', 'auto', P.auto, 'Morceau suivant automatique', 'Enchaîne la liste en cours sans t\'arrêter.')}<div class="sl"><div class="top"><span>Répétition</span></div>${segp('repeat', [['none', 'Aucune'], ['all', 'Toute la liste'], ['one', 'Un morceau']])}</div></div>
+  ${sech('pal', 'APPARENCE')}<div class="card grp">${tgl('ptog', 'anim', P.anim, 'Fond d\'écran animé', 'Les illustrations défilent en douceur, ou tu en gardes une seule.')}
+  <div class="sl"><div class="top"><span>Image de fond</span></div><div class="wpk"><div class="${P.wall === 'scroll' ? 'on' : ''}" data-a="pwall" data-v="scroll">Défiler</div>${WALLS.map((w, i) => `<div class="${String(P.wall) === String(i) ? 'on' : ''}" data-a="pwall" data-v="${i}" style='background-image:${wallUrl(i)}'></div>`).join('')}</div></div>
+  <div class="sl"><div class="top"><span>Changement d'image</span></div>${segp('speed', [['fast', 'Rapide'], ['normal', 'Normal'], ['slow', 'Lent']])}</div>
+  ${slid('dim', 'Assombrissement', 0, 90, P.dim + ' %')}${slid('blur', 'Flou du fond', 0, 10, P.blur + ' px')}
+  ${tgl('ptog', 'calm', P.calm, 'Mode calme', 'Réduit les animations et les effets de mouvement.')}${tgl('ptog', 'haptic', P.haptic, 'Retour haptique', 'Une légère vibration à chaque geste.')}</div>
+  ${sech('bell', 'NOTIFICATIONS')}<div class="card grp">${tgl('stog', 'tracks', pr.tracks, 'Nouveaux morceaux', 'Un message du bot à chaque nouvelle publication.')}${tgl('stog', 'activity', pr.activity, 'Activité sur mes morceaux', 'Likes, commentaires et nouveaux abonnés.')}${tgl('stog', 'dm', pr.dm, 'Messages privés', 'Un message du bot quand quelqu\'un t\'écrit dans le chat.')}${tgl('stog', 'tg', pr.tg, 'Messages Telegram', 'Reçois aussi chaque notification en message du bot, avec un bouton pour l\'ouvrir.')}${row('tgtest', 'Tester les messages Telegram', 'Envoie-toi un message de test.')}</div>
+  ${sech('shield', 'CONFIDENTIALITÉ ET DONNÉES')}<div class="card grp">${row('rules', 'Règles d\'utilisation', 'Ce qui est autorisé sur Punchline.')}${row('reset', 'Réinitialiser l\'app', 'Remet le son, l\'apparence et la lecture par défaut.')}</div>
+  ${sech('help', 'AIDE ET CONTACT')}<div class="card grp faq">${faq.map(([q, a]) => `<div class="rw" data-a="faq"><div><b>${q}</b></div><i class="pl2">+</i></div><div class="fa2">${a}</div>`).join('')}${row('link', 'Écrire au service', 'Une question, un problème, une idée ? On te répond.', `data-u="${esc(S.cfg.contact)}"`)}${row('bot', 'Ouvrir le bot', '@' + esc(S.cfg.botName) + ' sur Telegram.')}</div>
+  ${sech('info', 'À PROPOS')}<div class="card grp"><div class="rw"><div><b>Punchline</b></div><span style="color:var(--blue);font-weight:700">Version 1.1</span></div></div><p class="mut" style="text-align:center;margin:18px 0 8px">Fait avec soin par ${esc(S.cfg.ownerName)}.</p>`;
+};
+document.addEventListener('input', (e) => {
+  const el = e.target; if (!el.classList || !el.classList.contains('rng')) return;
+  const k = el.dataset.k; P[k] = +el.value;
+  el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min)) * 100 + '%');
+  const lb = $('#lb-' + k); if (lb) lb.textContent = P[k] + (k === 'blur' ? ' px' : ' %');
+  applyPrefs(false);
+});
+document.addEventListener('change', (e) => { if (e.target.classList && e.target.classList.contains('rng')) savePrefs(); });
+
+Object.assign(actions, {
+  chat: (d) => openThread(+d.id),
+  thclose: () => closeThread(),
+  thmenu: () => { const m = $('#thm'); if (m) m.hidden = !m.hidden; },
+  thtab: (d) => { TH.tab = d.k; drawThread(); },
+  thinfo: () => { TH.tab = 'info'; drawThread(); },
+  thprof: () => { closeThread(true); go('artist', TH.id); },
+  thblock: () => ask(TH.d.blocked ? 'Débloquer cette personne ?' : 'Bloquer cette personne ?', async () => {
+    try { await api('block/' + TH.id, { method: 'POST', body: {} }); TH.d = await api('chat/' + TH.id); drawThread(); toast(TH.d.blocked ? 'Personne bloquée.' : 'Personne débloquée.'); } catch (e) { toast(e.message); }
+  }),
+  thsend: () => { const mi = $('#mi'), v = mi ? mi.value.trim() : ''; if (mi) { mi.value = ''; $('#thgo').textContent = '👍'; } sendMsg({ text: v || '👍' }); },
+  thq: (d) => sendMsg({ text: d.e }),
+  themo: () => { TH.emo = !TH.emo; const m = $('#emo'); if (m) m.hidden = !TH.emo; },
+  emoji: (d) => { const mi = $('#mi'); if (!mi) return; mi.value += d.e; mi.dispatchEvent(new Event('input')); mi.focus(); },
+  thshare: async () => {
+    try {
+      const [m, f, h] = await Promise.all([api('mine'), api('favs'), api('home')]);
+      const seen = new Set(), all = [...m.tracks, ...f.tracks, ...h.trending, ...h.recent].filter((t) => !seen.has(t.id) && seen.add(t.id));
+      all.forEach((t) => { TR[t.id] = t; });
+      sheet(`<h2 style="margin-top:0">Partager un morceau</h2>${all.length ? `<div class="list">${all.map((t) => tcard(t, `<button class="btn sm" data-a="sendtrk" data-id="${t.id}">Envoyer</button>`)).join('')}</div>` : '<p class="mut">Aucun morceau à partager pour le moment.</p>'}`);
+    } catch (e) { toast(e.message); }
+  },
+  sendtrk: async (d) => { $('#sh').classList.remove('on'); TH.tab = 'msgs'; await sendMsg({ tid: +d.id }); if ($('#th').classList.contains('on')) drawThread(); toast('Morceau envoyé !'); },
+  pclose: () => { au.pause(); au.removeAttribute('src'); au.load(); cur = null; $('#player').classList.remove('on'); sync(); },
+  ptog: (d) => { P[d.k] = !P[d.k]; savePrefs(); applyPrefs(d.k === 'anim' || d.k === 'calm'); views.settings(); },
+  pset: (d) => { P[d.k] = d.k === 'rate' ? +d.v : d.v; savePrefs(); applyPrefs(d.k === 'speed'); views.settings(); },
+  pwall: (d) => { P.wall = d.v; savePrefs(); applyPrefs(true); views.settings(); },
+  stog: async (d) => { try { const r = await api('settings', { method: 'POST', body: { [d.k]: !S.prefs[d.k] } }); S.prefs = r.prefs; views.settings(); } catch (e) { toast(e.message); } },
+  tgtest: async () => { try { const r = await api('notifs/test', { method: 'POST', body: {} }); toast(r.ok ? 'Message de test envoyé !' : 'Impossible : ouvre le bot et appuie sur Démarrer.'); } catch (e) { toast(e.message); } },
+  reset: () => ask('Remettre les réglages par défaut ?', () => { P = Object.assign({}, PREF0); savePrefs(); applyPrefs(true); toast('Réglages réinitialisés.'); views.settings(); }),
+  faq: (d, el) => { el.classList.toggle('open'); const i = el.querySelector('.pl2'); if (i) i.textContent = el.classList.contains('open') ? '–' : '+'; },
+});
+
+drawHeader(); applyPrefs();
+init();
+</script>
+</body>
+</html>

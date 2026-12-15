@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: punchline
+    runtime: node
+    plan: starter            # le disque persistant exige un plan payant (starter minimum)
+    buildCommand: npm install
+    startCommand: node index.js
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: punchline-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATA_DIR
+        value: /var/data
+      - key: OWNER_ID
+        value: "8850465900"
+      - key: BATTLE_HOURS
+        value: "24"
+      - key: BOT_TOKEN
+        sync: false
+      - key: CHANNEL
+        sync: false
+      - key: GROUP
+        sync: false
+      - key: CHANNEL_LINK
+        sync: false
+      - key: GROUP_LINK
+        sync: false
