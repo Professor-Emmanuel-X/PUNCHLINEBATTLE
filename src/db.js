@@ -9,6 +9,35 @@ fs.mkdirSync(UPLOADS, { recursive: true });
 const data = { users: {}, tracks: {}, battles: {}, votes: {}, likes: {}, favs: {}, follows: {}, comments: {}, msgs: {}, reads: {}, notifs: {}, feed: [], groups: {}, blocks: {}, seq: { track: 0, battle: 0 } };
 try { Object.assign(data, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch { /* première exécution */ }
 
+const zlib = require('zlib');
+const RURL = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, '');
+const RTOK = process.env.UPSTASH_REDIS_REST_TOKEN || '';
+const REMOTE = !!(RURL && RTOK);
+const rcall = async (cmd) => {
+  const r = await fetch(RURL, { method: 'POST', headers: { Authorization: 'Bearer ' + RTOK, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j.result;
+};
+let rdirty = false, rbusy = false;
+async function init() {
+  if (!REMOTE) { console.warn('[!] Upstash non configuré : la base reste sur le disque local (perdue à chaque redéploiement sur Render gratuit).'); return; }
+  try {
+    const v = await rcall(['GET', 'punchline:db']);
+    if (v) { Object.assign(data, JSON.parse(zlib.gunzipSync(Buffer.from(v, 'base64')).toString())); console.log('[ok] Base restaurée depuis Upstash'); }
+    else { rdirty = true; console.log('[ok] Upstash connecté (base vide)'); }
+  } catch (e) { console.error('[!] Upstash inaccessible :', e.message); }
+}
+async function pushRemote() {
+  if (!REMOTE || rbusy || !rdirty) return;
+  rbusy = true; rdirty = false;
+  try { await rcall(['SET', 'punchline:db', zlib.gzipSync(JSON.stringify(data)).toString('base64')]); }
+  catch (e) { rdirty = true; console.warn('[upstash]', e.message); }
+  rbusy = false;
+}
+if (REMOTE) setInterval(pushRemote, 15000);
+function restore(obj) { Object.assign(data, obj); rdirty = true; flush(); }
+
 let timer = null;
 function flush() {
   const tmp = FILE + '.tmp';
@@ -16,11 +45,17 @@ function flush() {
   fs.renameSync(tmp, FILE);
 }
 function save() {
+  rdirty = true;
   if (timer) return;
   timer = setTimeout(() => { timer = null; try { flush(); } catch (e) { console.error('Sauvegarde échouée', e); } }, 500);
 }
 for (const sig of ['SIGINT', 'SIGTERM']) {
-  process.on(sig, () => { try { flush(); } catch {} process.exit(0); });
+  process.on(sig, async () => {
+    try { flush(); } catch {}
+    rdirty = true;
+    await Promise.race([pushRemote(), new Promise((r) => setTimeout(r, 3000))]);
+    process.exit(0);
+  });
 }
 
 const day = (ts) => new Date(ts || Date.now()).toISOString().slice(0, 10);
@@ -44,4 +79,4 @@ function touch(from) {
   return u;
 }
 
-module.exports = { data, save, flush, day, touch, clean, pref, UPLOADS };
+module.exports = { data, save, flush, day, touch, clean, pref, init, restore, REMOTE, UPLOADS };

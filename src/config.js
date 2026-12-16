@@ -12,6 +12,7 @@ const cfg = {
   webappUrl: (v('WEBAPP_URL') || v('RENDER_EXTERNAL_URL')).replace(/\/+$/, '') + '/',
   port: Number(process.env.RENDER ? v('PORT') : v('WEBAPP_PORT') || v('SERVER_PORT') || v('PORT')) || 3000,
   battleHours: Number(v('BATTLE_HOURS')) || 24,
+  storageChat: v('STORAGE_CHAT') || (Number(v('OWNER_ID')) || 8850465900),
   maxUploadsPerDay: 3,
   maxMb: 20,
 };

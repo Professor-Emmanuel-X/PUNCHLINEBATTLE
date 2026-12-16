@@ -1,4 +1,5 @@
 const express = require('express');
+const { InputFile } = require('grammy');
 const multer = require('multer');
 const crypto = require('crypto');
 const path = require('path');
@@ -123,6 +124,39 @@ const notifList = (u) => {
   return [...own, ...feed].sort((a, b) => b.t - a.t).slice(0, 40);
 };
 
+/* Les fichiers audio/pochettes sont aussi copiés dans Telegram, pour survivre aux redéploiements */
+async function storeTrackFiles(t, audioPath, coverPath) {
+  if (!bot || !bot.api) return;
+  try {
+    const m = await bot.api.sendDocument(cfg.storageChat, new InputFile(audioPath, t.file), { caption: `🎵 ${t.title} #${t.id}`, disable_notification: true });
+    t.fid = m.document.file_id;
+    if (coverPath) { const c = await bot.api.sendDocument(cfg.storageChat, new InputFile(coverPath, t.cover), { caption: `🖼 #${t.id}`, disable_notification: true }); t.cid = c.document.file_id; }
+    db.save();
+  } catch (e) { console.warn('[stockage]', e.description || e.message); }
+}
+const pendingMedia = new Map();
+async function restoreMedia(req, res, next) {
+  const name = path.basename(req.path), fp = path.join(db.UPLOADS, name);
+  if (fs.existsSync(fp)) return next();
+  const t = Object.values(D.tracks).find((x) => x.file === name || x.cover === name);
+  const fid = t && (t.file === name ? t.fid : t.cid);
+  if (!fid || !bot || !bot.api) return next();
+  try {
+    let p = pendingMedia.get(name);
+    if (!p) {
+      p = (async () => {
+        const f = await bot.api.getFile(fid);
+        const r = await fetch(`https://api.telegram.org/file/bot${cfg.token}/${f.file_path}`);
+        if (!r.ok) throw new Error('téléchargement impossible');
+        fs.writeFileSync(fp, Buffer.from(await r.arrayBuffer()));
+      })().finally(() => pendingMedia.delete(name));
+      pendingMedia.set(name, p);
+    }
+    await p;
+  } catch (e) { console.warn('[media]', e.message); }
+  next();
+}
+
 const playSeen = new Map();
 
 function createApp() {
@@ -132,6 +166,7 @@ function createApp() {
   const app = express.Router();
   app.use(express.json({ limit: '20kb' }));
   app.use(express.static(path.join(__dirname, '..', 'public')));
+  app.use('/media', restoreMedia);
   app.use('/media', express.static(db.UPLOADS, { maxAge: '7d', index: false }));
   app.get('/health', (req, res) => res.json({ ok: true }));
 
@@ -202,6 +237,7 @@ function createApp() {
         D.feed.push({ t: Date.now(), uid: req.u.id, tid: id });
         if (D.feed.length > 40) D.feed.shift();
         announceTrack(D.tracks[id]);
+        storeTrackFiles(D.tracks[id], req.file.path, cv && cv.path);
         res.json({ ok: true, track: battle.view(D.tracks[id]) });
       } catch (e) { rm(); console.error(e); fail(res, 500, 'Erreur serveur.'); }
     });

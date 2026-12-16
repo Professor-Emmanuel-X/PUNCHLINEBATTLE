@@ -1,4 +1,4 @@
-const { Bot, InlineKeyboard } = require('grammy');
+const { Bot, InlineKeyboard, InputFile } = require('grammy');
 const cfg = require('./config');
 const db = require('./db');
 const battle = require('./battle');
@@ -121,6 +121,25 @@ bot.callbackQuery('recheck', async (ctx) => {
 bot.callbackQuery('battle', async (ctx) => { await ctx.answerCallbackQuery(); return reply(ctx, battleText()); });
 bot.callbackQuery('top', async (ctx) => { await ctx.answerCallbackQuery(); return reply(ctx, topText()); });
 bot.callbackQuery('rules', async (ctx) => { await ctx.answerCallbackQuery(); return reply(ctx, RULES); });
+async function sendBackup() {
+  try {
+    await bot.api.sendDocument(cfg.ownerId, new InputFile(Buffer.from(JSON.stringify(D)), `punchline-backup-${db.day()}.json`), {
+      caption: `💾 Sauvegarde Punchline : ${Object.keys(D.users).length} membres, ${Object.keys(D.tracks).length} morceaux.\nPour restaurer : renvoie ce fichier avec la légende /restore`, disable_notification: true,
+    });
+    return true;
+  } catch (e) { console.warn('[sauvegarde]', e.description || e.message); return false; }
+}
+bot.command('backup', async (ctx) => { if (ctx.from.id === cfg.ownerId) await ctx.reply((await sendBackup()) ? '✅ Sauvegarde envoyée ci-dessus.' : '❌ Échec de la sauvegarde.'); });
+bot.on('message:document', async (ctx, next) => {
+  if (ctx.from.id !== cfg.ownerId || !(ctx.msg.caption || '').startsWith('/restore')) return next();
+  try {
+    const f = await ctx.getFile();
+    const obj = JSON.parse(await (await fetch(`https://api.telegram.org/file/bot${cfg.token}/${f.file_path}`)).text());
+    if (!obj.users || !obj.tracks) throw new Error('fichier invalide');
+    db.restore(obj);
+    await ctx.reply(`✅ Base restaurée : ${Object.keys(D.users).length} membres, ${Object.keys(D.tracks).length} morceaux.`);
+  } catch (e) { await ctx.reply('❌ Restauration impossible : ' + e.message); }
+});
 bot.on('message', (ctx) => reply(ctx, 'Utilise le bouton ci-dessous pour ouvrir Punchline 👇'));
 bot.catch((err) => console.error('[bot] erreur :', err.error?.description || err.error || err));
 
@@ -222,4 +241,4 @@ async function setup() {
 
 const notify = (uid, text, q = '?tab=chat') => bot.api.sendMessage(uid, text, { reply_markup: appKb('🎤 Ouvrir Punchline', q) }).then(() => true).catch(() => false);
 
-module.exports = { bot, isMember, links, onBattleEvent, startBroadcast, setup, notify, announceTrack };
+module.exports = { bot, isMember, links, onBattleEvent, startBroadcast, setup, notify, announceTrack, sendBackup };
