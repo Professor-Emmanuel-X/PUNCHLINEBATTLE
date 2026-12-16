@@ -1,18 +1,21 @@
 const cfg = require('./src/config');
 const battle = require('./src/battle');
-const { bot, setup } = require('./src/bot');
+const db = require('./src/db');
+const { bot, setup, sendBackup } = require('./src/bot');
 const { createApp, emit } = require('./src/api');
 
 process.on('unhandledRejection', (e) => console.error('[unhandledRejection]', e));
 process.on('uncaughtException', (e) => console.error('[uncaughtException]', e));
 
 (async () => {
+  await db.init();
   await bot.init();
   console.log(`[ok] Bot connecté : @${bot.botInfo.username}`);
   await setup();
 
   createApp().listen(cfg.port, '0.0.0.0', () => console.log(`[ok] Serveur Mini App sur le port ${cfg.port} -> ${cfg.webappUrl}`));
 
+  setInterval(sendBackup, 6 * 3600 * 1000);
   battle.tick(emit);
   setInterval(() => { try { battle.tick(emit); } catch (e) { console.error('[battle]', e); } }, 60000);
 
