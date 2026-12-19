@@ -89,7 +89,7 @@ const upload = multer({
     filename: (req, f, cb) => cb(null, crypto.randomBytes(12).toString('hex') + path.extname(f.originalname).toLowerCase()),
   }),
   limits: { fileSize: cfg.maxMb * 1024 * 1024, files: 2 },
-  fileFilter: (req, f, cb) => ((f.fieldname === 'cover' ? IMG : EXT).includes(path.extname(f.originalname).toLowerCase()) ? cb(null, true) : cb(new Error(f.fieldname === 'cover' ? 'Pochette : jpg, png ou webp.' : 'Format non supporté (mp3, m4a, aac, ogg ou wav).'))),
+  fileFilter: (req, f, cb) => (f.fieldname !== 'cover' || IMG.includes(path.extname(f.originalname).toLowerCase()) ? cb(null, true) : cb(new Error('Pochette : jpg, png ou webp.'))),
 });
 
 const pu = (u) => ({
@@ -133,6 +133,20 @@ async function storeTrackFiles(t, audioPath, coverPath) {
     if (coverPath) { const c = await bot.api.sendDocument(cfg.storageChat, new InputFile(coverPath, t.cover), { caption: `🖼 #${t.id}`, disable_notification: true }); t.cid = c.document.file_id; }
     db.save();
   } catch (e) { console.warn('[stockage]', e.description || e.message); }
+}
+/* Détecte le vrai format audio grâce aux premiers octets (les fichiers sans extension sont acceptés) */
+function sniff(fp) {
+  const b = Buffer.alloc(16), fd = fs.openSync(fp, 'r');
+  fs.readSync(fd, b, 0, 16, 0); fs.closeSync(fd);
+  const s = b.toString('latin1');
+  if (s.startsWith('ID3')) return '.mp3';
+  if (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0) return (b[1] & 0x06) === 0 ? '.aac' : '.mp3';
+  if (s.slice(4, 8) === 'ftyp') return '.m4a';
+  if (s.startsWith('OggS')) return '.ogg';
+  if (s.startsWith('RIFF') && s.slice(8, 12) === 'WAVE') return '.wav';
+  if (s.startsWith('fLaC')) return '.flac';
+  if (b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3) return '.webm';
+  return null;
 }
 const pendingMedia = new Map();
 async function restoreMedia(req, res, next) {
@@ -221,6 +235,13 @@ function createApp() {
       try {
         if (err) return fail(res, 400, err.code === 'LIMIT_FILE_SIZE' ? `Fichier trop lourd (max ${cfg.maxMb} Mo).` : err.message);
         if (!req.file) { rm(); return fail(res, 400, 'Choisis un fichier audio.'); }
+        const aext = sniff(req.file.path);
+        if (!aext) { rm(); return fail(res, 400, 'Format audio non reconnu (mp3, m4a, aac, ogg, wav, flac ou webm).'); }
+        if (path.extname(req.file.filename).toLowerCase() !== aext) {
+          const nf = path.basename(req.file.filename, path.extname(req.file.filename)) + aext;
+          fs.renameSync(req.file.path, path.join(db.UPLOADS, nf));
+          req.file.filename = nf; req.file.path = path.join(db.UPLOADS, nf);
+        }
         if (cv && cv.size > 3 * 1024 * 1024) { rm(); return fail(res, 400, 'Pochette trop lourde (3 Mo max).'); }
         const title = db.clean(req.body.title).slice(0, 60);
         const stage = db.clean(req.body.stage).slice(0, 30);
