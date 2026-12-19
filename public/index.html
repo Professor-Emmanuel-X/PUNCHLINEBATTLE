@@ -463,7 +463,7 @@ views.pub = async () => {
   <label>Titre</label><input type="text" id="title" maxlength="60" placeholder="Le nom de ton morceau">
   <label>Style</label><select id="genre">${S.cfg.genres.map((g) => `<option>${g}</option>`).join('')}</select>
   <label>Fichier audio</label>
-  <label class="file" id="fl"><input type="file" id="file" accept=".mp3,.m4a,.aac,.ogg,.wav,audio/*"><span id="fn">Touche pour choisir un fichier (mp3, m4a, aac, ogg, wav, ${S.cfg.maxMb} Mo max)</span></label>
+  <label class="file" id="fl"><input type="file" id="file"><span id="fn">Touche pour choisir un fichier (mp3, m4a, aac, ogg, wav, flac, ${S.cfg.maxMb} Mo max)</span></label>
   <label>Pochette (optionnel)</label>
   <label class="file" id="cl"><input type="file" id="cover" accept="image/*"><span id="cn">Touche pour ajouter une image (jpg, png, webp, 3 Mo max)</span></label>
   <label class="chk"><input type="checkbox" id="acc"><span>Je confirme que ce morceau est ma création et j'accepte les règles de Punchline.</span></label>
